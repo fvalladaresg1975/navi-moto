@@ -198,6 +198,7 @@ def page(lang):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{t["title"]}</title>
 <meta name="description" content="{t["desc"]}">
+<meta name="google-site-verification" content="mPYSep4czOz0VztEqrYL1deMyVRg97bNcfcMFxm_UIY">
 <link rel="canonical" href="{t["url"]}">
 <link rel="alternate" hreflang="es" href="{BASE}">
 <link rel="alternate" hreflang="en" href="{BASE}en/">
