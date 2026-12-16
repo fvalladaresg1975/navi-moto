@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="16dp">
+
+        <ImageButton
+            android:id="@+id/backButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_back_arrow"
+            android:tint="?android:attr/textColorPrimary"
+            android:contentDescription="@string/dialog_cancel" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/about_title"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="?android:attr/textColorPrimary" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="32dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="@string/app_name"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/aboutVersion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="6dp"
+                android:lineSpacingExtra="3dp"
+                android:text="@string/about_intro"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="14sp" />
+
+            <TextView
+                style="@style/NaviSectionTitle"
+                android:textColor="@color/chronos_primary"
+                android:text="@string/about_maps_title" />
+
+            <com.google.android.material.card.MaterialCardView style="@style/NaviSectionCard">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="6dp">
+
+                    <TextView
+                        style="@style/AboutText"
+                        android:text="@string/about_maps" />
+
+                    <TextView
+                        android:id="@+id/linkOsm"
+                        style="@style/AboutLink"
+                        android:text="@string/about_link_osm" />
+
+                    <TextView
+                        android:id="@+id/linkFixMap"
+                        style="@style/AboutLink"
+                        android:text="@string/about_link_fixmap" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                style="@style/NaviSectionTitle"
+                android:textColor="@color/chronos_primary"
+                android:text="@string/about_weather_title" />
+
+            <com.google.android.material.card.MaterialCardView style="@style/NaviSectionCard">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="6dp">
+
+                    <TextView
+                        style="@style/AboutText"
+                        android:text="@string/about_weather" />
+
+                    <TextView
+                        android:id="@+id/linkOpenMeteo"
+                        style="@style/AboutLink"
+                        android:text="@string/about_link_openmeteo" />
+
+                    <TextView
+                        android:id="@+id/linkMet"
+                        style="@style/AboutLink"
+                        android:text="@string/about_link_met" />
+
+                    <TextView
+                        android:id="@+id/linkCcBy"
+                        style="@style/AboutLink"
+                        android:text="@string/about_link_ccby" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                style="@style/NaviSectionTitle"
+                android:textColor="@color/chronos_primary"
+                android:text="@string/about_privacy_title" />
+
+            <com.google.android.material.card.MaterialCardView style="@style/NaviSectionCard">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="6dp">
+
+                    <TextView
+                        style="@style/AboutText"
+                        android:text="@string/about_privacy" />
+
+                    <TextView
+                        android:id="@+id/linkPrivacy"
+                        style="@style/AboutLink"
+                        android:text="@string/about_link_privacy" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                style="@style/NaviSectionTitle"
+                android:textColor="@color/chronos_primary"
+                android:text="@string/about_software_title" />
+
+            <com.google.android.material.card.MaterialCardView style="@style/NaviSectionCard">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="6dp">
+
+                    <TextView
+                        style="@style/AboutText"
+                        android:text="@string/about_software" />
+
+                    <TextView
+                        android:id="@+id/linkProject"
+                        style="@style/AboutLink"
+                        android:text="@string/about_link_project" />
+
+                    <TextView
+                        android:id="@+id/linkFbiego"
+                        style="@style/AboutLink"
+                        android:text="@string/about_link_fbiego" />
+
+                    <TextView
+                        android:id="@+id/linkLicences"
+                        style="@style/AboutLink"
+                        android:text="@string/about_licences" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

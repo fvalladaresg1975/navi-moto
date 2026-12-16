@@ -112,6 +112,10 @@
             android:name=".trip.TripsActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false" />
+
         <!-- Compartir a ride's picture: only files/trips/ is reachable through it. -->
         <provider
             android:name="androidx.core.content.FileProvider"

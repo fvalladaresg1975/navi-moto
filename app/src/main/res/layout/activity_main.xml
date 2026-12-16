@@ -573,6 +573,35 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- ===== About: credits for the map and weather data, licences ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/NaviSectionCard"
+            android:layout_marginTop="28dp">
+
+            <LinearLayout
+                android:id="@+id/aboutButton"
+                style="@style/NaviRow.Action">
+
+                <ImageView
+                    style="@style/NaviRowIcon"
+                    android:backgroundTint="@color/status_disconnected"
+                    android:src="@drawable/ic_row_info" />
+
+                <LinearLayout style="@style/NaviRowText">
+
+                    <TextView
+                        style="@style/NaviRowTitle"
+                        android:text="@string/about_title" />
+
+                    <TextView
+                        style="@style/NaviRowSubtitle"
+                        android:text="@string/sub_about" />
+                </LinearLayout>
+
+                <ImageView style="@style/NaviRowChevron" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -216,6 +216,10 @@ El **pitido** y las **calles** también se cambian desde el widget de Navi Moto 
 
 En la sección **Apariencia**, **Tema de la app** elige entre **Igual que el teléfono** (lo normal), **Claro** u **Oscuro**. El oscuro usa fondo negro puro: en teléfonos con pantalla OLED o AMOLED esos píxeles quedan apagados y gasta menos batería; en pantallas LCD el ahorro es casi nulo. La placa no cambia, siempre usa fondo negro.
 
+### Acerca de
+
+Al final de la pantalla principal. Muestra la versión de la app, de dónde salen los mapas (OpenStreetMap) y el clima (Open-Meteo y MET Norway), qué datos se envían a cada servicio y las licencias del software. Si un nombre o un límite de velocidad está mal en el mapa, **Corregir un error del mapa** explica cómo avisar a OpenStreetMap.
+
 ## 9. Otras funciones
 
 ### Último viaje

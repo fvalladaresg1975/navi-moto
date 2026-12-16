@@ -197,8 +197,8 @@ object StreetTiles {
     private const val TAG = "StreetTiles"
     private const val TILE_DEG = 0.01
     private const val MAX_AGE_MS = 90L * 24 * 3600 * 1000
-    /** Tiles per Overpass request. Each answer takes ~30-40 s whatever its size, so
-     * fewer, bigger requests; 40 dense city tiles stay well inside the server's limits. */
+    /** Tiles per Overpass request: few, bigger requests. 40 dense city tiles are ~4 MB,
+     * 8-14 s (measured 2026-12-16). */
     private const val BATCH = 40
     private const val MAGIC = 0x4E4D5354 // "NMST"
     /** v2 adds the download time to the header: the file's own date now means "last
@@ -335,9 +335,8 @@ object StreetTiles {
         trim(ctx)
     }
 
-    /** Overpass answers 429 (too many requests) or 504 (gateway timeout) when it is busy -
-     * seen on the user's 102 km route download, which then stopped. Those are worth a
-     * patient retry (15 s, then 45 s); anything else fails at once. */
+    /** Every server busy or down: worth a patient retry (15 s, then 45 s), since a long
+     * route's download would otherwise stop halfway (seen on a 102 km one). */
     private fun fetchWithRetry(batch: List<Key>): List<Way> {
         val waits = longArrayOf(15000L, 45000L)
         var attempt = 0
@@ -429,16 +428,44 @@ object StreetTiles {
 }
 
 /**
- * Street geometry from the public Overpass API (OpenStreetMap - the same data Valhalla
- * routes on). Only ever asked for tiles the phone does not have yet, as the server's
- * fair-use policy asks.
+ * Street geometry from public Overpass API servers (OpenStreetMap - the same data Valhalla
+ * routes on). Only ever asked for tiles the phone does not have yet.
+ *
+ * Only servers whose policy accepts apps (wiki.openstreetmap.org/wiki/Overpass_API). NOT
+ * overpass-api.de, used up to v2.6: it is for the OSM community and asks apps to stay away.
+ *  1. ovp.dresel.systems - free, no key, at most 4 queries at a time per IP, User-Agent
+ *     asked. One endpoint per continent, and the wrong one answers an EMPTY list, not an
+ *     error: hence [regionsFor] and the rule in [fetchBoxes]. Same 5202 ways as
+ *     overpass-api.de for 40 tiles of Santiago, 8-14 s against 43 s (2026-12-16).
+ *  2. overpass.private.coffee - the whole world, any project. Its database was down that
+ *     same day, answering its error page with HTTP 200: hence the checks in [query].
  */
 object OverpassClient {
     private const val TAG = "Overpass"
-    private const val URL_API = "https://overpass-api.de/api/interpreter"
-    private const val USER_AGENT = "NaviMoto/1.0 (personal handlebar display; fvalladaresg1975)"
+    private const val REGIONAL = "https://ovp.dresel.systems/"
+    private const val WORLD = "https://overpass.private.coffee/api/interpreter"
 
-    /** The server is overloaded right now (429/502/503/504): try again later. */
+    private class Region(val path: String, val south: Double, val north: Double, val west: Double, val east: Double) {
+        fun has(lat: Double, lon: Double) = lat in south..north && lon in west..east
+    }
+
+    /** Generous boxes that overlap on purpose: near a border every candidate gets asked. */
+    private val REGIONS = listOf(
+        Region("api-sa", -60.0, 13.5, -93.0, -32.0),
+        Region("api-ca", 6.5, 28.0, -93.0, -58.0),
+        Region("api-na", 14.0, 84.0, -180.0, -10.0),
+        Region("api", 33.0, 82.0, -32.0, 70.0),
+        Region("api-af", -48.0, 38.0, -26.0, 64.0),
+        Region("api-as", -12.0, 82.0, 25.0, 180.0),
+        Region("api-oc", -56.0, 30.0, 110.0, 180.0),
+        Region("api-oc", -56.0, 30.0, -180.0, -120.0),
+    )
+
+    /** Endpoints that may hold the streets around a point, in the order to ask them. */
+    internal fun regionsFor(lat: Double, lon: Double): List<String> =
+        REGIONS.filter { it.has(lat, lon) }.map { "$REGIONAL${it.path}/interpreter" }
+
+    /** No server could answer right now (overloaded, down, broken answer): try later. */
     class BusyException(msg: String) : Exception(msg)
 
     /** Drivable streets only: footways, tracks, parking aisles etc. would just be noise. */
@@ -449,35 +476,67 @@ object OverpassClient {
         "unclassified" to 0, "residential" to 0, "living_street" to 0,
     )
 
-    /** Blocking - call off the main thread. Every drivable way touching any of [tiles]. */
+    /**
+     * Blocking - call off the main thread. Every drivable way touching any of [tiles].
+     *
+     * Asks the servers in turn until one returns streets. An empty answer is only believed
+     * once nobody else had any: it is saved as "no streets here" for 90 days. Throws
+     * [BusyException] if no server answered, or the network's own error when there is no
+     * connection (no point in the patient retry then).
+     */
     fun fetchBoxes(tiles: List<StreetTiles.Key>): List<StreetTiles.Way> {
         if (tiles.isEmpty()) return emptyList()
+        val mid = tiles[tiles.size / 2]
+        var empty = false
+        var lastError: Exception? = null
+        for (url in regionsFor(mid.south, mid.west) + WORLD) {
+            try {
+                val ways = query(url, tiles)
+                if (ways.isNotEmpty()) return ways
+                empty = true
+            } catch (e: Exception) {
+                if (e is InterruptedException || Thread.currentThread().isInterrupted) throw e
+                Log.w(TAG, "$url: ${e.message}")
+                lastError = e
+            }
+        }
+        if (empty) return emptyList()
+        val e = lastError
+        if (e is java.net.UnknownHostException || e is java.net.ConnectException ||
+            e is java.net.NoRouteToHostException) throw e
+        throw BusyException(e?.message ?: "no server")
+    }
+
+    private fun query(url: String, tiles: List<StreetTiles.Key>): List<StreetTiles.Way> {
         val filter = "[\"highway\"~\"^(${CLASS.keys.joinToString("|")})$\"]"
         val boxes = tiles.joinToString("") {
             String.format(java.util.Locale.US, "way(%.4f,%.4f,%.4f,%.4f)%s;", it.south, it.west, it.north, it.east, filter)
         }
-        // Measured 2026-10-16: ~30-40 s per answer however small the query (a 1 km and a
-        // bbox query took the same) - it is the server's queue, not the work. Hence the
-        // long timeouts, few big requests, and the cache.
-        val query = "[out:json][timeout:120];($boxes);out geom;"
-        val conn = URL(URL_API).openConnection() as HttpURLConnection
+        val startedAt = android.os.SystemClock.elapsedRealtime()
+        val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 15000
-        conn.readTimeout = 150000
-        conn.requestMethod = "POST"
-        conn.doOutput = true
-        conn.setRequestProperty("User-Agent", USER_AGENT)
-        conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-        conn.outputStream.use { it.write(("data=" + URLEncoder.encode(query, "UTF-8")).toByteArray()) }
-        val code = conn.responseCode
-        if (code != 200) {
+        conn.readTimeout = 75000
+        val body = try {
+            conn.requestMethod = "POST"
+            conn.doOutput = true
+            conn.setRequestProperty("User-Agent", org.chronoscompanion.app.ClientId.USER_AGENT)
+            conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+            val q = "[out:json][timeout:60];($boxes);out geom;"
+            conn.outputStream.use { it.write(("data=" + URLEncoder.encode(q, "UTF-8")).toByteArray()) }
+            val code = conn.responseCode
+            if (code != 200) throw IllegalStateException("HTTP $code")
+            conn.inputStream.bufferedReader().use { it.readText() }
+        } finally {
             conn.disconnect()
-            if (code == 429 || code == 502 || code == 503 || code == 504) throw BusyException("HTTP $code")
-            throw IllegalStateException("Overpass HTTP $code")
         }
-        val body = conn.inputStream.bufferedReader().use { it.readText() }
-        conn.disconnect()
+        // Overpass reports its own failures with HTTP 200: an HTML page when it cannot
+        // start, or a "remark" beside PARTIAL data when it gives up halfway.
+        if (!body.trimStart().startsWith("{")) throw IllegalStateException("not JSON (server error page)")
+        val json = JSONObject(body)
+        val remark = json.optString("remark")
+        if ("error" in remark) throw IllegalStateException(remark.take(120))
 
-        val elements = JSONObject(body).getJSONArray("elements")
+        val elements = json.getJSONArray("elements")
         val out = ArrayList<StreetTiles.Way>()
         for (i in 0 until elements.length()) {
             val el = elements.getJSONObject(i)
@@ -494,7 +553,8 @@ object OverpassClient {
             }
             out.add(StreetTiles.Way(el.getLong("id"), cls, lat, lon))
         }
-        Log.i(TAG, "${tiles.size} tiles: ${out.size} ways, ${body.length / 1024} KB")
+        Log.i(TAG, "$url: ${tiles.size} tiles, ${out.size} ways, ${body.length / 1024} KB, " +
+            "${(android.os.SystemClock.elapsedRealtime() - startedAt) / 1000} s")
         return out
     }
 }

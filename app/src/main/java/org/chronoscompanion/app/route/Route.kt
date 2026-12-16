@@ -125,12 +125,13 @@ object Router {
 /**
  * Client for the FOSSGIS public Valhalla server. Policy: the same fair use as the OSRM and
  * Nominatim demo servers, rate-limited to 1 call/user/s. Called once per route start and
- * on a preference change - never per GPS fix.
+ * on a preference change - never per GPS fix. Published apps are asked to send X-Client-Id
+ * and to announce themselves in github.com/valhalla/valhalla/discussions/3373.
  */
 object ValhallaClient {
     private const val TAG = "ValhallaClient"
     private const val BASE = "https://valhalla1.openstreetmap.de/route?json="
-    private const val USER_AGENT = "chronos-nav/0.3 (personal handlebar display; fvalladaresg1975)"
+    private const val USER_AGENT = org.chronoscompanion.app.ClientId.USER_AGENT
 
     fun fetch(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, prefs: RoutePrefs,
               headingDeg: Double? = null, withLimits: Boolean = true): Route {
@@ -159,6 +160,7 @@ object ValhallaClient {
             connectTimeout = 15000
             readTimeout = 20000
             setRequestProperty("User-Agent", USER_AGENT)
+            setRequestProperty("X-Client-Id", org.chronoscompanion.app.ClientId.CLIENT_ID)
         }
         val code: Int
         val body: String
@@ -205,6 +207,7 @@ object ValhallaClient {
             connectTimeout = 10000
             readTimeout = 15000
             setRequestProperty("User-Agent", USER_AGENT)
+            setRequestProperty("X-Client-Id", org.chronoscompanion.app.ClientId.CLIENT_ID)
             setRequestProperty("Content-Type", "application/json")
         }
         val body = try {
@@ -267,6 +270,7 @@ object ValhallaClient {
             connectTimeout = 15000
             readTimeout = 30000
             setRequestProperty("User-Agent", USER_AGENT)
+            setRequestProperty("X-Client-Id", org.chronoscompanion.app.ClientId.CLIENT_ID)
             setRequestProperty("Content-Type", "application/json")
         }
         val body = try {
@@ -387,7 +391,7 @@ object ValhallaClient {
 object OsrmClient {
     private const val TAG = "OsrmClient"
     private const val BASE = "https://router.project-osrm.org/route/v1/driving/"
-    private const val USER_AGENT = "chronos-nav/0.2 (personal handlebar display; fvalladaresg1975)"
+    private const val USER_AGENT = org.chronoscompanion.app.ClientId.USER_AGENT
     const val M_PER_DEG_LAT = 110540.0
     const val M_PER_DEG_LON = 111320.0
 

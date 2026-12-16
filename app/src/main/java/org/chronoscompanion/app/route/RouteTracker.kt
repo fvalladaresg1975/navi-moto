@@ -9,7 +9,7 @@ import java.io.File
 /**
  * Follows the rider along a [Route]: each GPS fix becomes an arclength [s] on the road.
  *
- * The rider is always drawn ON the line (at the snapped point), Beeline-style, with the
+ * The rider is always drawn ON the line (at the snapped point), with the
  * road's own heading - so GPS noise moves the marker along the road, never sideways off
  * it, and a stop at a light doesn't spin the view.
  *

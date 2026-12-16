@@ -66,6 +66,15 @@
             android:textAppearance="?attr/textAppearanceCaption"
             android:visibility="gone" />
 
+        <TextView
+            android:id="@+id/routeCredit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/route_credit"
+            android:textAppearance="?attr/textAppearanceCaption"
+            android:textColor="?android:attr/textColorSecondary" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/routeStartButton"
             android:layout_width="match_parent"

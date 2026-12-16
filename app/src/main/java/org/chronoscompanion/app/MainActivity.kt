@@ -169,6 +169,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.firmwareButton).setOnClickListener {
             startActivity(Intent(this, org.chronoscompanion.app.ota.FirmwareUpdateActivity::class.java))
         }
+        findViewById<View>(R.id.aboutButton).setOnClickListener {
+            startActivity(Intent(this, AboutActivity::class.java))
+        }
         tripSubtitle = findViewById(R.id.tripSubtitle)
         findViewById<View>(R.id.tripButton).setOnClickListener {
             startActivity(Intent(this, org.chronoscompanion.app.trip.TripsActivity::class.java))

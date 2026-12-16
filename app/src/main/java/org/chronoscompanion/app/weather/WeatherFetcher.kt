@@ -307,7 +307,7 @@ object WeatherFetcher {
     // every client to identify itself in the User-Agent with a way to reach the author.
     // ---------------------------------------------------------------------------------
 
-    private const val MET_USER_AGENT = "NaviMoto/2.5 (+https://github.com/fvalladaresg1975/navi-moto)"
+    private const val MET_USER_AGENT = org.chronoscompanion.app.ClientId.USER_AGENT
 
     /** MET Norway symbol_code (e.g. "lightrainshowers_day") -> firmware icon 0-7. */
     private fun iconForMetSymbol(symbol: String?): Int {

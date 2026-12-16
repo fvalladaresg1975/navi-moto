@@ -23,8 +23,8 @@ android {
         applicationId = "org.chronoscompanion.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 18
-        versionName = "2.6"
+        versionCode = 19
+        versionName = "2.7"
     }
 
     signingConfigs {
@@ -64,6 +64,7 @@ android {
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true // ClientId: the version in the User-Agent
     }
 }
 

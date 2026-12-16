@@ -225,4 +225,29 @@
     <string name="trip_delete_msg">Se borra la imagen y el recorrido de este viaje del celular. Las copias que ya guardaste en la galería o compartiste no se tocan.</string>
     <string name="trip_delete_yes">Borrar</string>
     <string name="trip_share_chooser">Compartir viaje</string>
+
+    <!-- About: the credits the map and weather data require, and the licences -->
+    <string name="route_credit">Ruta y calles: © colaboradores de OpenStreetMap</string>
+    <string name="about_title">Acerca de</string>
+    <string name="sub_about">Versión, créditos de mapas y clima, licencias</string>
+    <string name="about_version">Versión %1$s</string>
+    <string name="about_intro">Navegador para moto, gratis y de código abierto. Es un proyecto personal, sin relación con Google, Waveshare ni con las apps y servicios que menciona.</string>
+    <string name="about_maps_title">Mapas y rutas</string>
+    <string name="about_maps">Las calles, los límites de velocidad, las rutas y la búsqueda de lugares usan datos de © colaboradores de OpenStreetMap, disponibles bajo la licencia ODbL.\n\nRutas: Valhalla (FOSSGIS) y, de respaldo, OSRM. Calles: servidores Overpass de dresel.systems y private.coffee. Lugares: Nominatim.</string>
+    <string name="about_link_osm">Derechos de autor de OpenStreetMap</string>
+    <string name="about_link_fixmap">Corregir un error del mapa</string>
+    <string name="about_weather_title">Clima</string>
+    <string name="about_weather">Datos de Open-Meteo.com y, de respaldo, de MET Norway (Instituto Meteorológico de Noruega), ambos bajo la licencia CC BY 4.0. La app los adapta al tamaño de la placa.</string>
+    <string name="about_link_openmeteo">Datos del clima: Open-Meteo.com</string>
+    <string name="about_link_met">Datos del clima: MET Norway</string>
+    <string name="about_link_ccby">Licencia CC BY 4.0</string>
+    <string name="about_privacy_title">Tus datos</string>
+    <string name="about_privacy">La app no tiene cuentas ni servidores propios. Para calcular rutas, bajar calles, conocer el límite de velocidad y mostrar el clima, consulta los servicios de arriba y les envía la ubicación necesaria. Los viajes quedan guardados solo en este celular.</string>
+    <string name="about_link_privacy">Privacidad del servidor de calles private.coffee</string>
+    <string name="about_software_title">Software</string>
+    <string name="about_software">El código de la app y del firmware tiene licencia MIT. El firmware parte de esp32-c3-mini, de Felix Biego (fbiego), y la app conserva el protocolo Bluetooth de ChronosESP32, también suyo.</string>
+    <string name="about_link_project">Página del proyecto</string>
+    <string name="about_link_fbiego">Proyecto original de fbiego</string>
+    <string name="about_licences">Licencias del software</string>
+    <string name="about_no_browser">No hay una app para abrir el enlace.</string>
 </resources>

@@ -25,7 +25,7 @@ data class Destination(val lat: Double, val lon: Double, val name: String, val a
  */
 object DestinationParser {
     private const val TAG = "DestinationParser"
-    private const val USER_AGENT = "chronos-nav/0.2 (personal handlebar display; fvalladaresg1975)"
+    private const val USER_AGENT = org.chronoscompanion.app.ClientId.USER_AGENT
 
     private val GEO = Regex("""geo:(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)""")
     /** A bare "lat, lon" pair - Google's shares of a dropped pin, and plain pasted text. */
