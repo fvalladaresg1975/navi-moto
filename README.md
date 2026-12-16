@@ -1,5 +1,9 @@
 # Navi Moto
 
+**[Página del proyecto](https://fvalladaresg1975.github.io/navi-moto/)** · **[Project page in English](https://fvalladaresg1975.github.io/navi-moto/en/)**
+
+> **In English:** Navi Moto is a free, open source **motorcycle navigation display**. This Android app turns a round **Waveshare ESP32-S3 Touch AMOLED 1.75** board on the handlebar into a navigator: turn-by-turn directions from Google Maps, CoMaps or its own routes (OpenStreetMap), speed and speed limit, calls and notifications, music, weather and crash detection, all over Bluetooth LE. It works with the [navi-moto-firmware](https://github.com/fvalladaresg1975/navi-moto-firmware). The app, the voice directions and the manual are in Spanish for now.
+
 App Android que convierte una pantalla redonda **Waveshare ESP32-S3 Touch AMOLED 1.75** montada en el manillar en un **navegador para moto**, al estilo Beeline / BaRing. Trabaja junto al firmware de la placa: **[navi-moto-firmware](https://github.com/fvalladaresg1975/navi-moto-firmware)**.
 
 Empezó como una alternativa abierta a la app oficial de Chronos para relojes con el firmware [ChronosESP32 de fbiego](https://github.com/fbiego/chronos-esp32), y conserva su protocolo Bluetooth LE, más comandos propios (0xC1-0xCD) que el firmware decodifica sin modificar la librería.

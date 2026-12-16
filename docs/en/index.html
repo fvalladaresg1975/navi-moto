@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Navi Moto: ESP32-S3 motorcycle navigation display</title>
+<meta name="description" content="Free, open source motorcycle navigation display: a round Waveshare ESP32-S3 AMOLED screen on the handlebar, connected to your Android phone over Bluetooth.">
+<link rel="canonical" href="https://fvalladaresg1975.github.io/navi-moto/en/">
+<link rel="alternate" hreflang="es" href="https://fvalladaresg1975.github.io/navi-moto/">
+<link rel="alternate" hreflang="en" href="https://fvalladaresg1975.github.io/navi-moto/en/">
+<link rel="alternate" hreflang="x-default" href="https://fvalladaresg1975.github.io/navi-moto/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Navi Moto">
+<meta property="og:title" content="Navi Moto: ESP32-S3 motorcycle navigation display">
+<meta property="og:description" content="Free, open source motorcycle navigation display: a round Waveshare ESP32-S3 AMOLED screen on the handlebar, connected to your Android phone over Bluetooth.">
+<meta property="og:url" content="https://fvalladaresg1975.github.io/navi-moto/en/">
+<meta property="og:image" content="https://fvalladaresg1975.github.io/navi-moto/images/portada.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../images/placa/navegacion-ruta.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;700;800&display=swap">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Navi Moto", "description": "Free, open source motorcycle navigation display: a round Waveshare ESP32-S3 AMOLED screen on the handlebar, connected to your Android phone over Bluetooth.", "url": "https://fvalladaresg1975.github.io/navi-moto/en/", "image": "https://fvalladaresg1975.github.io/navi-moto/images/portada.png", "applicationCategory": "TravelApplication", "operatingSystem": "Android 8.0+", "downloadUrl": "https://github.com/fvalladaresg1975/navi-moto/releases/latest", "license": "https://github.com/fvalladaresg1975/navi-moto/blob/main/LICENSE", "isAccessibleForFree": true, "inLanguage": "es", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1420);--ink:light-dark(#111a26,#eef3f9);
+--soft:light-dark(#4a5666,#a9b6c6);--line:light-dark(#d5dce5,#2a3a4e);--link:light-dark(#0f4fb0,#8dbbff);
+--sign:#1453b5;--deep:#0c3576;--red:#b00020}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.2vw,58px);font-weight:800}
+h2{font-size:clamp(29px,3.6vw,42px);font-weight:800}
+h3{font-size:22px;font-weight:800}
+p{margin:0;max-width:62ch}a{color:var(--link);text-underline-offset:3px}
+img{max-width:100%;height:auto;display:block}
+:focus-visible{outline:3px solid #ffb52e;outline-offset:3px}
+.in{max-width:1180px;margin:auto}
+.band{padding:clamp(48px,7vw,92px) max(5vw,18px)}
+.sign{background:var(--sign);color:#fff}.sign a{color:#fff}
+.hero{padding-top:20px;padding-bottom:clamp(48px,6vw,80px);overflow:hidden}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;font-weight:700}
+nav b{white-space:nowrap;font-size:21px;font-weight:800}nav div{display:flex;gap:8px 22px;flex-wrap:wrap;justify-content:flex-end}
+nav a{display:inline-flex;align-items:center;min-height:44px}
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,72px);align-items:center;margin-top:clamp(20px,4vw,48px)}
+.top p{font-size:20px;margin:22px 0 30px;max-width:46ch}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:6px 24px;border-radius:8px;border:2px solid #fff;font-weight:800;text-decoration:none}
+.sign .btn.main{background:#fff;color:var(--deep)}
+.mount{position:relative;display:grid;place-items:center}
+.mount::before{content:"";position:absolute;left:-3%;right:-60vw;top:60%;height:clamp(34px,5vw,56px);border-radius:14px 0 0 14px;background:linear-gradient(#5c6672,#1a1f26 45%,#0a0d11)}
+.dev{position:relative;width:min(100%,430px);aspect-ratio:1;border-radius:50%;padding:4.4%;background:linear-gradient(150deg,#59636f,#14181d 38%,#05070a);box-shadow:0 26px 0 -6px #0a2b61}
+.dev img,.round{border-radius:50%;background:#000;width:100%}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:44px}
+.three h3{margin:22px 0 8px}.three .round{max-width:270px}.soft{color:var(--soft)}
+.red{background:var(--red);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(28px,6vw,88px);align-items:center}
+.two p{margin-top:20px;font-size:19px}.two p.small,.small{font-size:16px}
+.two .dev{max-width:400px;justify-self:center;box-shadow:0 22px 0 -6px #78000f}
+.trip{max-width:400px;justify-self:center;border-radius:20px;width:100%}
+.faces{background:#000;color:#fff}.faces p{margin-top:28px;font-size:19px;color:#c9d3df}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.6vw,36px);margin-top:40px}
+figure{margin:0;text-align:center}figcaption{margin-top:12px;font-weight:700}
+ol{list-style:none;counter-reset:s;padding:0;margin:36px 0 0;border-top:2px solid var(--ink)}
+li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,.7fr) minmax(0,1.3fr);gap:6px 20px;padding:20px 0;border-bottom:1px solid var(--line);align-items:baseline}
+li::before{content:counter(s);font-weight:800;font-size:30px;line-height:1;color:var(--link)}
+.sign .btns{margin-top:30px}.sign p{font-size:19px;margin-top:18px}
+.sign .top p{font-size:20px;margin:22px 0 30px}
+footer{padding:28px max(5vw,18px) 44px;font-size:15px;color:var(--soft)}footer p{max-width:90ch}
+@media(max-width:760px){.top,.two,.three{grid-template-columns:minmax(0,1fr)}.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mount::before{left:-60vw;border-radius:0}.dev{width:min(84%,360px)}.three article{display:grid;grid-template-columns:116px minmax(0,1fr);gap:0 18px;align-items:start}.three h3{margin:4px 0 6px}
+li{grid-template-columns:38px minmax(0,1fr)}li p{grid-column:2}}
+</style>
+</head>
+<body>
+<header class="band sign hero"><div class="in">
+<nav><b>Navi Moto</b><div><a href="https://github.com/fvalladaresg1975/navi-moto/blob/main/MANUAL.md">Manual (Spanish)</a><a href="https://github.com/fvalladaresg1975/navi-moto">GitHub</a><a href="../" hreflang="es">Español</a></div></nav>
+<div class="top"><div><h1>Motorcycle navigation on a round display</h1><p>Navi Moto shows your next turn, speed and the speed limit on the handlebar. It uses a 1.75-inch Waveshare ESP32-S3 AMOLED board and your Android phone. It is free and open source.</p>
+<div class="btns"><a class="btn main" href="https://github.com/fvalladaresg1975/navi-moto/releases/latest">Download the app</a><a class="btn" href="https://github.com/fvalladaresg1975/navi-moto-firmware/releases/latest">Board firmware</a></div></div>
+<div class="mount"><div class="dev"><img src="../images/placa/navegacion-ruta.png" width="466" height="466" alt="Navi Moto route mode: left turn in 150 metres, 36 km/h, limit 50"></div></div></div>
+</div></header>
+<main>
+<section class="band"><div class="in"><h2>Navigate with the app you already use</h2><div class="three"><article><img class="round" src="../images/placa/navegacion-ruta.png" width="466" height="466" alt="" loading="lazy"><div><h3>Route mode</h3><p>Share a destination from Google Maps or CoMaps. The app works out a motorcycle route and the board draws the road with the streets around it.</p></div></article><article><img class="round" src="../images/placa/navegacion-flecha.png" width="466" height="466" alt="" loading="lazy"><div><h3>Google Maps</h3><p>Start navigating as usual. The board shows the arrow and the written instruction, with your speed and the limit.</p></div></article><article><img class="round" src="../images/placa/navegacion-ruta.png" width="466" height="466" alt="" loading="lazy"><div><h3>CoMaps</h3><p>The route CoMaps worked out is drawn on the board, as in route mode, and updates when CoMaps recalculates it.</p></div></article></div></div></section>
+<section class="band red"><div class="in two"><div><h2>It calls for help if you crash</h2><p>If the board detects a hard hit and the bike on its side, it counts down 30 seconds. If nobody taps “Estoy bien” (I’m OK), the phone texts your location to your emergency contacts. It is optional and you turn it on in the app.</p><p class="small">This is a hobby project. It can fail and does not replace emergency services.</p></div>
+<div class="dev"><img src="../images/placa/aviso-caida.png" width="466" height="466" alt="Possible crash countdown with the I'm OK button" loading="lazy"></div></div></section>
+<section class="band"><div class="in two"><div><h2>It saves a picture of every ride</h2><p>When you finish, the app draws your track over the streets, with distance, moving time and speeds. You can share it or save it to your gallery.</p><p class="small soft">Test ride on public streets in Santiago, Chile.</p></div>
+<img class="trip" src="../images/app-ultimo-viaje.png" width="720" height="900" alt="Picture of a test ride: 8.7 km in 12 minutes across Santiago" loading="lazy"></div></section>
+<section class="band faces"><div class="in"><h2>When you are not navigating, it is a rider’s clock</h2><div class="four"><figure><img class="round" src="../images/placa/esfera-tablero.png" width="466" height="466" alt="Navi Moto Dashboard watch face" loading="lazy"><figcaption>Dashboard</figcaption></figure><figure><img class="round" src="../images/placa/esfera-clima-ruta.png" width="466" height="466" alt="Navi Moto Ride weather watch face" loading="lazy"><figcaption>Ride weather</figcaption></figure><figure><img class="round" src="../images/placa/esfera-pixel-moto.png" width="466" height="466" alt="Navi Moto Pixel Moto watch face" loading="lazy"><figcaption>Pixel Moto</figcaption></figure><figure><img class="round" src="../images/placa/esfera-copiloto.png" width="466" height="466" alt="Navi Moto Co-pilot watch face" loading="lazy"><figcaption>Co-pilot</figcaption></figure></div><p>It also shows notifications and calls, controls your music and takes one of your photos as a background.</p></div></section>
+<section class="band"><div class="in"><h2>What you need and how to start</h2><ol><li><h3>Get the board</h3><p>Waveshare ESP32-S3-Touch-AMOLED-1.75 or 1.75C. They are different: each one has its own firmware file.</p></li><li><h3>Flash the firmware</h3><p>Download the USB ZIP for your board from the <a href="https://github.com/fvalladaresg1975/navi-moto-firmware/releases/latest">latest firmware release</a>. Instructions (in Spanish) are inside.</p></li><li><h3>Install the app</h3><p>Download the APK from the <a href="https://github.com/fvalladaresg1975/navi-moto/releases/latest">latest app release</a>. It needs Android 8.0 or later.</p></li><li><h3>Connect</h3><p>Turn the board on, open the app, allow notification access and tap “Conectar con el navegador”.</p></li></ol><p style="margin-top:24px"><strong>The app, the board, the voice directions and the manual are in Spanish for now.</strong></p></div></section>
+<section class="band sign"><div class="in"><h2>No accounts, no servers of its own</h2><p>The app uses public services for routes, streets and weather. Your rides stay on the phone until you share them.</p><p>The app and firmware code is under the MIT licence.</p>
+<div class="btns"><a class="btn main" href="https://github.com/fvalladaresg1975/navi-moto">App source code</a><a class="btn" href="https://github.com/fvalladaresg1975/navi-moto-firmware">Firmware source code</a></div></div></section>
+</main>
+<footer><div class="in"><p>Personal project, not affiliated with Waveshare, Google, CoMaps or Chronos. The firmware is based on <a href="https://github.com/fbiego/esp32-c3-mini">esp32-c3-mini</a> by Felix Biego. Maps © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p></div></footer>
+</body>
+</html>
