@@ -22,7 +22,7 @@ Empezó como una alternativa abierta a la app oficial de Chronos para relojes co
 - **Calles alrededor** — calles de OpenStreetMap ([Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API)) dibujadas tenues bajo la ruta. Las de toda la ruta se guardan en el teléfono al compartirla (cuadrantes de ~1 km, reutilizados en rutas siguientes y sin internet, límite automático de 50 MB).
 - **Zoom según la velocidad** — cerca en ciudad, lejos en carretera.
 - **Ruta de prueba** («Probar ruta en el navegador») — una ruta inventada para ver el sistema sin salir; la placa no la guarda como último viaje.
-- **Velocidad y límite** — velocidad GPS y límite de la vía (OpenStreetMap; 50 km/h en calles residenciales sin dato), con aviso rojo al excederlo.
+- **Velocidad y límite** — velocidad GPS y límite de la vía (OpenStreetMap; en calles residenciales sin dato usa el límite legal del país donde está la moto: Chile 50 km/h, España 30 o 50 según los carriles; en otros países no muestra ninguno), con aviso rojo al excederlo.
 - **Navegación de Google Maps** — reenvía las indicaciones y la flecha de Maps, con velocidad y límite.
 - **Navegación de CoMaps** (2.3) — con «Seguir la navegación de CoMaps» activado, al iniciar una navegación en [CoMaps](https://comaps.app) la placa la muestra como el modo ruta: el camino que calculó CoMaps con las calles alrededor, flecha, distancia e indicación del próximo giro, velocidad y límite. Lo lee del [proveedor de navegación](https://codeberg.org/comaps/comaps/wiki/Content-Provider) que CoMaps publica para otras apps (con su permiso); toma los recálculos de CoMaps, la voz la da CoMaps y se cierra al detenerla en CoMaps.
 - **Notificaciones, llamadas y contactos** — WhatsApp, SMS, etc.; contestar/rechazar y llamar desde la placa.

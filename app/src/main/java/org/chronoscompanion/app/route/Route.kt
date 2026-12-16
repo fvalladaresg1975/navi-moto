@@ -199,7 +199,7 @@ object ValhallaClient {
             .put("shape_match", "map_snap")
             .put("costing", "motorcycle")
             .put("filters", JSONObject()
-                .put("attributes", org.json.JSONArray().put("edge.speed_limit").put("edge.road_class"))
+                .put("attributes", limitAttributes())
                 .put("action", "include"))
         val conn = (URL("https://valhalla1.openstreetmap.de/trace_attributes").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
@@ -217,26 +217,56 @@ object ValhallaClient {
         } finally {
             conn.disconnect()
         }
-        val edges = JSONObject(body).optJSONArray("edges") ?: return null
+        val answer = JSONObject(body)
+        val edges = answer.optJSONArray("edges") ?: return null
         if (edges.length() == 0) return null
-        return limitOf(edges.getJSONObject(edges.length() - 1)).takeIf { it > 0 }
+        return limitOf(edges.getJSONObject(edges.length() - 1), answer).takeIf { it > 0 }
     }
 
-    /** Chile's default limit in urban areas (Ley de Tránsito art. 145, 50 km/h since
-     * 2018), used for residential streets with no maxspeed in OpenStreetMap: on the user's
-     * first ride the sign kept disappearing on exactly those - most of the 12-14% of edges
-     * without a tagged limit. Residential streets are town streets, so the urban default
-     * is the legal limit unless a sign says otherwise (and signed limits are what OSM
-     * usually does have). Other road classes without data stay unknown (sign hidden): a
-     * primary or secondary road may be rural (100) or urban (50). */
-    private const val URBAN_DEFAULT_KMH = 50
+    /** What trace_attributes must return for [limitOf]: the posted limit, and the road
+     * class, lanes and country for the streets without one. */
+    private fun limitAttributes() = org.json.JSONArray()
+        .put("edge.speed_limit").put("edge.road_class").put("edge.lane_count")
+        .put("node.admin_index").put("admin.country_code")
 
-    /** An edge's limit: OSM's posted one, else the urban default for residential
-     * streets, else 0 (unknown). */
-    private fun limitOf(edge: JSONObject): Int {
+    /** ISO country of an edge ("CL", "ES"...): from the map where the road is, never from
+     * the phone's SIM or language. Per edge, so it changes when a route crosses a border.
+     * Null = not given. */
+    private fun countryOf(edge: JSONObject, answer: JSONObject): String? {
+        val admins = answer.optJSONArray("admins") ?: return null
+        val i = edge.optJSONObject("end_node")?.optInt("admin_index", -1) ?: -1
+        if (i >= 0) return admins.optJSONObject(i)?.optString("country_code")?.ifBlank { null }
+        // An edge without its end node: fine if the whole answer is in one country (which
+        // may be listed several times, once per region).
+        return (0 until admins.length()).map { admins.optJSONObject(it)?.optString("country_code").orEmpty() }
+            .distinct().singleOrNull()?.ifBlank { null }
+    }
+
+    /**
+     * The legal limit of a residential street with no maxspeed in OpenStreetMap. On the
+     * first real ride the sign kept disappearing on exactly those (most of the 12-14% of
+     * edges without a limit in Santiago). Only countries whose rule was checked; elsewhere
+     * 0 (sign hidden): no limit beats a wrong one. Other road classes stay unknown too - a
+     * primary or secondary road may be rural or urban.
+     *
+     *  - CL: 50 in urban areas (Ley de Transito art. 145, since 2018).
+     *  - ES: 30 with one lane per direction, 50 with two or more (Reglamento General de
+     *    Circulacion art. 50, RD 970/2020, since May 2021). lane_count is per direction
+     *    and 1 when the map has no lanes (checked against OSM tags, 2026-12-16).
+     */
+    private fun residentialDefault(country: String?, lanes: Int): Int = when (country) {
+        "CL" -> 50
+        "ES" -> if (lanes >= 2) 50 else 30
+        else -> 0
+    }
+
+    /** An edge's limit: OSM's posted one, else the country's for residential streets,
+     * else 0 (unknown). */
+    private fun limitOf(edge: JSONObject, answer: JSONObject): Int {
         val posted = edge.optInt("speed_limit", 0)
         if (posted > 0) return posted
-        return if (edge.optString("road_class") == "residential") URBAN_DEFAULT_KMH else 0
+        if (edge.optString("road_class") != "residential") return 0
+        return residentialDefault(countryOf(edge, answer), edge.optInt("lane_count", 1))
     }
 
     /** Speed limits come from a second endpoint. Best effort: a route without them is
@@ -261,8 +291,7 @@ object ValhallaClient {
             .put("shape_match", "edge_walk")
             .put("costing", "motorcycle")
             .put("filters", JSONObject()
-                .put("attributes", org.json.JSONArray()
-                    .put("edge.speed_limit").put("edge.road_class").put("edge.begin_shape_index"))
+                .put("attributes", limitAttributes().put("edge.begin_shape_index"))
                 .put("action", "include"))
         val conn = (URL("https://valhalla1.openstreetmap.de/trace_attributes").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
@@ -280,7 +309,8 @@ object ValhallaClient {
         } finally {
             conn.disconnect()
         }
-        val edges = JSONObject(body).getJSONArray("edges")
+        val answer = JSONObject(body)
+        val edges = answer.getJSONArray("edges")
         val starts = DoubleArray(edges.length())
         val values = IntArray(edges.length())
         var known = 0
@@ -288,12 +318,13 @@ object ValhallaClient {
         for (i in 0 until edges.length()) {
             val e = edges.getJSONObject(i)
             starts[i] = route.road.arcAtVertex(e.optInt("begin_shape_index", 0))
-            values[i] = limitOf(e) // 0 = unknown
+            values[i] = limitOf(e, answer) // 0 = unknown
             if (e.optInt("speed_limit", 0) > 0) known++ else if (values[i] > 0) urbanDefault++
         }
         route.limitStarts = starts
         route.limitKmh = values
-        Log.i(TAG, "Speed limits: $known of ${edges.length()} edges posted, $urbanDefault residential at the urban default")
+        Log.i(TAG, "Speed limits: $known of ${edges.length()} edges posted, $urbanDefault residential at the country's default; " +
+            "countries ${answer.optJSONArray("admins")}")
     }
 
     private fun parse(json: JSONObject, fromLat: Double, fromLon: Double): Route {

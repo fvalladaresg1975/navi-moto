@@ -38,6 +38,8 @@ Debajo de los botones 1 y 2, las opciones están agrupadas por sección, cada un
 
 En los tres modos la placa muestra tu velocidad y el límite de la vía, que se pone en rojo si lo pasas.
 
+El límite sale del mapa (OpenStreetMap). En las calles residenciales sin ese dato se usa el límite legal del país donde está la moto, según el GPS: **Chile**, 50 km/h; **España**, 30 km/h, o 50 si la calle tiene dos o más carriles por sentido. En otros países, si el mapa no lo trae, la placa no muestra ninguno. Es una ayuda: manda siempre la señal de la calle.
+
 ## 3. Modo ruta
 
 <img src="https://raw.githubusercontent.com/fvalladaresg1975/navi-moto-firmware/main/docs/images/navegacion-ruta.png" alt="Modo ruta en la placa" width="260">
@@ -46,7 +48,7 @@ En los tres modos la placa muestra tu velocidad y el límite de la vía, que se 
 
 1. Busca el destino en **Google Maps** o en **CoMaps**.
 2. Toca **Compartir** y elige **Ruta al navegador**.
-3. La app busca tu ubicación y calcula la ruta. Aquí puedes marcar **Evitar autopistas** y **Evitar peajes (TAG)**, y lees un resumen con la distancia, el tiempo y el primer giro.
+3. La app busca tu ubicación y calcula la ruta. Aquí puedes marcar **Evitar autopistas** y **Evitar peajes**, y lees un resumen con la distancia, el tiempo y el primer giro.
 4. Toca **Iniciar en el navegador**. La placa abre la navegación sola (mira la sección 6).
 
 Desde **CoMaps** el destino llega con coordenadas exactas. Desde **Google Maps**, a veces la app tiene que buscar el lugar por su nombre: revisa que el destino que muestra sea el correcto.

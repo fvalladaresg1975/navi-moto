@@ -78,8 +78,8 @@
     <string name="route_status_routing">Calculando la ruta…</string>
     <string name="route_status_ready">Ruta lista</string>
     <string name="route_avoid_highways">Evitar autopistas</string>
-    <string name="route_avoid_tolls">Evitar peajes (TAG)</string>
-    <string name="route_note_toll">Esta ruta pasa por peajes (TAG).</string>
+    <string name="route_avoid_tolls">Evitar peajes</string>
+    <string name="route_note_toll">Esta ruta pasa por peajes.</string>
     <string name="route_note_toll_unavoidable">No se pudieron evitar todos los peajes: no hay otro camino razonable.</string>
     <string name="route_note_highway_unavoidable">No se pudieron evitar todas las autopistas: no hay otro camino razonable.</string>
     <string name="route_note_fallback">El servidor de rutas principal no respondió; se usó el de respaldo, que no aplica tus preferencias de autopistas ni peajes.</string>
