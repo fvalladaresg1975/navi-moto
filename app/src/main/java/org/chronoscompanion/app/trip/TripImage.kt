@@ -115,7 +115,8 @@ object TripImage {
         val bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         c.drawColor(BG)
-        val es = Locale("es", "CL")
+        val es = org.chronoscompanion.app.AppLang.locale()
+        fun t(s: String, e: String) = org.chronoscompanion.app.AppLang.t(s, e)
         val bold = Typeface.create("sans-serif", Typeface.BOLD)
         val medium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         val regular = Typeface.create("sans-serif", Typeface.NORMAL)
@@ -128,9 +129,9 @@ object TripImage {
         c.drawText(modeLabel(trip.mode).uppercase(es), W - 48f, 74f, p)
         p.textAlign = Paint.Align.LEFT; p.letterSpacing = 0f
         p.typeface = bold; p.textSize = 58f; p.color = TEXT
-        c.drawText(fit(trip.dest ?: "Viaje en moto", p, W - 96f), 48f, 150f, p)
+        c.drawText(fit(trip.dest ?: t("Viaje en moto", "Motorcycle ride"), p, W - 96f), 48f, 150f, p)
         p.typeface = regular; p.textSize = 32f; p.color = MUTED
-        val day = SimpleDateFormat("EEEE d 'de' MMMM yyyy", es).format(Date(trip.startMs))
+        val day = SimpleDateFormat(t("EEEE d 'de' MMMM yyyy", "EEEE d MMMM yyyy"), es).format(Date(trip.startMs))
             .replaceFirstChar { it.titlecase(es) }
         val hours = SimpleDateFormat("HH:mm", es)
         c.drawText(fit("$day · ${hours.format(Date(trip.startMs))} – ${hours.format(Date(trip.endMs))}", p, W - 96f),
@@ -148,15 +149,15 @@ object TripImage {
         val ch = 124f
         val top = 1048f
         val (tv, tu) = durationParts(trip.movingS)
-        cell(c, RectF(48f, top, 48f + cw, top + ch), "DISTANCIA", km(trip.distanceM), "km", bold, medium)
-        cell(c, RectF(48f + cw + gap, top, W - 48f, top + ch), "TIEMPO EN MOVIMIENTO", tv, tu, bold, medium)
-        cell(c, RectF(48f, top + ch + gap, 48f + cw, top + 2 * ch + gap), "VELOCIDAD MEDIA",
+        cell(c, RectF(48f, top, 48f + cw, top + ch), t("DISTANCIA", "DISTANCE"), km(trip.distanceM), "km", bold, medium)
+        cell(c, RectF(48f + cw + gap, top, W - 48f, top + ch), t("TIEMPO EN MOVIMIENTO", "MOVING TIME"), tv, tu, bold, medium)
+        cell(c, RectF(48f, top + ch + gap, 48f + cw, top + 2 * ch + gap), t("VELOCIDAD MEDIA", "AVERAGE SPEED"),
             trip.avgKmh.roundToInt().toString(), "km/h", bold, medium)
-        cell(c, RectF(48f + cw + gap, top + ch + gap, W - 48f, top + 2 * ch + gap), "VELOCIDAD MÁXIMA",
+        cell(c, RectF(48f + cw + gap, top + ch + gap, W - 48f, top + 2 * ch + gap), t("VELOCIDAD MÁXIMA", "TOP SPEED"),
             trip.maxKmh.roundToInt().toString(), "km/h", bold, medium)
 
         p.typeface = regular; p.textSize = 20f; p.color = Color.parseColor("#5E716E"); p.textAlign = Paint.Align.RIGHT
-        c.drawText("Calles © colaboradores de OpenStreetMap", W - 48f, H - 10f, p)
+        c.drawText(t("Calles © colaboradores de OpenStreetMap", "Streets © OpenStreetMap contributors"), W - 48f, H - 10f, p)
         return bmp
     }
 
@@ -279,14 +280,14 @@ object TripImage {
     fun modeLabel(mode: String) = when (mode) {
         "comaps" -> "CoMaps"
         "maps" -> "Google Maps"
-        else -> "Ruta Navi Moto"
+        else -> org.chronoscompanion.app.AppLang.t("Ruta Navi Moto", "Navi Moto route")
     }
 
     /** "12,4" (1 decimal under 100 km). */
     fun km(m: Double): String {
         val k = m / 1000
         return if (k >= 100) k.roundToInt().toString()
-        else String.format(Locale.US, "%.1f", k).replace('.', ',')
+        else String.format(Locale.US, "%.1f", k).let { if (org.chronoscompanion.app.AppLang.isEs) it.replace('.', ',') else it }
     }
 
     /** ("28", "min") or ("1:05", "h"). */

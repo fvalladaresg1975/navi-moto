@@ -23,8 +23,11 @@ android {
         applicationId = "org.chronoscompanion.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 20
-        versionName = "2.8"
+        versionCode = 21
+        versionName = "2.9"
+        // Only the app's two languages: library texts (dialog buttons) in any other
+        // language would mix with the English of the app.
+        resourceConfigurations += listOf("en", "es")
     }
 
     signingConfigs {

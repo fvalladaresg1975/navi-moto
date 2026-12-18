@@ -485,27 +485,59 @@
         <com.google.android.material.card.MaterialCardView style="@style/NaviSectionCard">
 
             <LinearLayout
-                android:id="@+id/themeButton"
-                style="@style/NaviRow.Action">
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-                <ImageView
-                    style="@style/NaviRowIcon"
-                    android:backgroundTint="@color/cat_appearance"
-                    android:src="@drawable/ic_row_theme" />
+                <LinearLayout
+                    android:id="@+id/themeButton"
+                    style="@style/NaviRow.Action">
 
-                <LinearLayout style="@style/NaviRowText">
+                    <ImageView
+                        style="@style/NaviRowIcon"
+                        android:backgroundTint="@color/cat_appearance"
+                        android:src="@drawable/ic_row_theme" />
 
-                    <TextView
-                        style="@style/NaviRowTitle"
-                        android:text="@string/theme_title" />
+                    <LinearLayout style="@style/NaviRowText">
 
-                    <TextView
-                        android:id="@+id/themeSubtitle"
-                        style="@style/NaviRowSubtitle"
-                        android:text="@string/theme_system" />
+                        <TextView
+                            style="@style/NaviRowTitle"
+                            android:text="@string/theme_title" />
+
+                        <TextView
+                            android:id="@+id/themeSubtitle"
+                            style="@style/NaviRowSubtitle"
+                            android:text="@string/theme_system" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/NaviRowChevron" />
                 </LinearLayout>
 
-                <ImageView style="@style/NaviRowChevron" />
+                <View style="@style/NaviRowDivider" />
+
+                <LinearLayout
+                    android:id="@+id/languageButton"
+                    style="@style/NaviRow.Action">
+
+                    <ImageView
+                        style="@style/NaviRowIcon"
+                        android:backgroundTint="@color/cat_appearance"
+                        android:src="@drawable/ic_row_language" />
+
+                    <LinearLayout style="@style/NaviRowText">
+
+                        <TextView
+                            style="@style/NaviRowTitle"
+                            android:text="@string/lang_title" />
+
+                        <TextView
+                            android:id="@+id/languageSubtitle"
+                            style="@style/NaviRowSubtitle"
+                            android:text="@string/lang_system" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/NaviRowChevron" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

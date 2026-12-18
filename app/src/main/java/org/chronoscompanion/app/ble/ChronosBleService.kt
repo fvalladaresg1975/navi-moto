@@ -250,6 +250,18 @@ class ChronosBleService : Service() {
     private var lastSentIconCrc = 0L
     private var navPriorityActive = false
 
+    /** Texts from resources (toasts, crash alerts, OTA notices) in the app language, which
+     * below Android 13 the per-app locale doesn't reach outside the screens; re-made only
+     * when the language changes. */
+    private var langResources: Pair<String, android.content.res.Resources>? = null
+
+    override fun getResources(): android.content.res.Resources {
+        val base = baseContext ?: return super.getResources()
+        val code = org.chronoscompanion.app.AppLang.code()
+        langResources?.let { if (it.first == code) return it.second }
+        return org.chronoscompanion.app.AppLang.context(base).resources.also { langResources = code to it }
+    }
+
     override fun onCreate() {
         super.onCreate()
         instance = this
@@ -423,7 +435,7 @@ class ChronosBleService : Service() {
                     // First-time connect with nothing remembered yet - adopt whatever
                     // Chronos-compatible device answered first, same as before this
                     // feature existed. From now on reconnects target this specific one.
-                    saveDevice(result.device.address, result.device.name ?: "Navegador Navi Moto")
+                    saveDevice(result.device.address, result.device.name ?: org.chronoscompanion.app.AppLang.t("Navegador Navi Moto", "Navi Moto display"))
                 }
                 connect(result.device)
             }
@@ -465,7 +477,7 @@ class ChronosBleService : Service() {
         val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
         val callback = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
-                val name = result.device.name ?: "Navegador Navi Moto"
+                val name = result.device.name ?: org.chronoscompanion.app.AppLang.t("Navegador Navi Moto", "Navi Moto display")
                 found[result.device.address] = DiscoveredDevice(name, result.device.address)
             }
 
@@ -679,6 +691,19 @@ class ChronosBleService : Service() {
         sendPhoneBattery()
         // Crash detection: the watch only watches once told so, on every connection.
         sendCrashConfig()
+        sendLanguage()
+    }
+
+    /** The board follows the app language (0xCE). */
+    private fun sendLanguage() {
+        enqueuePacket(ChronosProtocol.buildLanguage(!org.chronoscompanion.app.AppLang.isEs))
+    }
+
+    /** Called by the main screen after the user picks another language. */
+    fun onLanguageChanged() {
+        createNotificationChannel() // same id: only renames it
+        updateNotification(status)
+        if (status == Status.CONNECTED) sendLanguage()
     }
 
     // ---------------------------------------------------------------------
@@ -1502,7 +1527,7 @@ class ChronosBleService : Service() {
                 title = RouteFormat.distance(toTurn),
                 duration = RouteFormat.duration(remainingS),
                 distance = RouteFormat.distance(remaining),
-                eta = "Llegada: " + RouteFormat.clock(System.currentTimeMillis() + (remainingS * 1000).toLong()),
+                eta = org.chronoscompanion.app.AppLang.t("Llegada: ", "ETA: ") + RouteFormat.clock(System.currentTimeMillis() + (remainingS * 1000).toLong()),
                 directions = m.text,
                 speed = "",
                 hasIcon = true,
@@ -1558,7 +1583,7 @@ class ChronosBleService : Service() {
             title = RouteFormat.distance(demoArrowLeft),
             duration = RouteFormat.duration(remainingS),
             distance = RouteFormat.distance(remaining),
-            eta = "Llegada: " + RouteFormat.clock(System.currentTimeMillis() + (remainingS * 1000).toLong()),
+            eta = org.chronoscompanion.app.AppLang.t("Llegada: ", "ETA: ") + RouteFormat.clock(System.currentTimeMillis() + (remainingS * 1000).toLong()),
             directions = st.text,
             speed = "",
             hasIcon = true,
@@ -1583,10 +1608,10 @@ class ChronosBleService : Service() {
         val arrive = glyph == RouteIcons.Glyph.ARRIVE
         if (toTurn in 60.0..170.0 && demoSaid.add("$key:far")) {
             val m = ((toTurn / 50).roundToInt() * 50).coerceAtLeast(50)
-            voice.say(if (arrive) "En $m metros, llegará a su destino"
-                      else "En $m metros, " + text.replaceFirstChar { it.lowercase() })
+            voice.say(if (arrive) org.chronoscompanion.app.AppLang.t("En $m metros, llegará a su destino", "In $m metres, you'll arrive at your destination")
+                      else org.chronoscompanion.app.AppLang.t("En $m metros, ", "In $m metres, ") + text.replaceFirstChar { it.lowercase() })
         } else if (toTurn <= 30.0 && demoSaid.add("$key:now")) {
-            voice.say(if (arrive) "Ha llegado a su destino" else text)
+            voice.say(if (arrive) org.chronoscompanion.app.AppLang.t("Ha llegado a su destino", "You have arrived at your destination") else text)
         }
     }
 
@@ -1922,7 +1947,7 @@ class ChronosBleService : Service() {
         val prefs = routePrefs
         val heading = if (fix.hasBearing() && fix.hasSpeed() && fix.speed > 3) fix.bearing.toDouble() else null
         Log.i(TAG, "Route: off route ${tracker?.lateralM?.toInt()} m (wrongWay=${tracker?.wrongWay}), rerouting")
-        voice?.say("Recalculando ruta")
+        voice?.say(org.chronoscompanion.app.AppLang.t("Recalculando ruta", "Recalculating route"))
         routeWorker.execute {
             val result = runCatching {
                 org.chronoscompanion.app.route.Router.fetch(
@@ -1941,7 +1966,8 @@ class ChronosBleService : Service() {
             if (!rerouteProblemSaid) {
                 rerouteProblemSaid = true
                 voice?.say(if (e is org.chronoscompanion.app.route.OsrmClient.RouteException)
-                    "No encontré una ruta desde aquí" else "Sin conexión para recalcular. Reintentando")
+                    org.chronoscompanion.app.AppLang.t("No encontré una ruta desde aquí", "I couldn't find a route from here")
+                    else org.chronoscompanion.app.AppLang.t("Sin conexión para recalcular. Reintentando", "No connection to recalculate. Retrying"))
             }
             return
         }
@@ -2294,8 +2320,8 @@ class ChronosBleService : Service() {
             title = RouteFormat.distance(toTurn),
             duration = RouteFormat.duration(remainingS),
             distance = RouteFormat.distance(left),
-            eta = "Llegada: " + RouteFormat.clock(System.currentTimeMillis() + (remainingS * 1000).toLong()),
-            directions = live?.let { CoMapsLink.instruction(it) } ?: next?.text ?: "Llegada a destino",
+            eta = org.chronoscompanion.app.AppLang.t("Llegada: ", "ETA: ") + RouteFormat.clock(System.currentTimeMillis() + (remainingS * 1000).toLong()),
+            directions = live?.let { CoMapsLink.instruction(it) } ?: next?.text ?: org.chronoscompanion.app.route.RouteIcons.arriveText(),
             speed = "",
             hasIcon = true,
             iconCrc = crc
@@ -2613,7 +2639,7 @@ class ChronosBleService : Service() {
 
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
-            CHANNEL_ID, "Conexión con el navegador", NotificationManager.IMPORTANCE_LOW
+            CHANNEL_ID, org.chronoscompanion.app.AppLang.t("Conexión con el navegador", "Display connection"), NotificationManager.IMPORTANCE_LOW
         )
         (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(channel)
     }
@@ -2650,10 +2676,9 @@ class ChronosBleService : Service() {
 
     private fun buildNotification(s: Status): Notification {
         val text = when (s) {
-            Status.DISCONNECTED -> "Buscando el navegador…"
-            Status.SCANNING -> "Buscando el navegador…"
-            Status.CONNECTING -> "Conectando con el navegador…"
-            Status.CONNECTED -> "Conectado al navegador"
+            Status.DISCONNECTED, Status.SCANNING -> org.chronoscompanion.app.AppLang.t("Buscando el navegador…", "Looking for the display…")
+            Status.CONNECTING -> org.chronoscompanion.app.AppLang.t("Conectando con el navegador…", "Connecting to the display…")
+            Status.CONNECTED -> org.chronoscompanion.app.AppLang.t("Conectado al navegador", "Connected to the display")
         }
         val stopIntent = Intent(this, ChronosBleService::class.java).setAction(ACTION_STOP)
         val stopPendingIntent = PendingIntent.getService(
@@ -2661,7 +2686,7 @@ class ChronosBleService : Service() {
         )
         val stopAction = Notification.Action.Builder(
             android.graphics.drawable.Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
-            "Detener",
+            org.chronoscompanion.app.AppLang.t("Detener", "Stop"),
             stopPendingIntent
         ).build()
         return Notification.Builder(this, CHANNEL_ID)

@@ -42,6 +42,8 @@ class RouteVoice(context: Context) : TextToSpeech.OnInitListener {
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
         .setAudioAttributes(attrs)
         .build()
+    /** Fixed for this voice's life: a new route makes a new RouteVoice. */
+    private val es = org.chronoscompanion.app.AppLang.isEs
     private val tts = TextToSpeech(context.applicationContext, this)
     private var ready = false
     private var pendingFirst: String? = null
@@ -60,11 +62,13 @@ class RouteVoice(context: Context) : TextToSpeech.OnInitListener {
             Log.w(TAG, "TTS init failed: $status")
             return
         }
-        // Chilean Spanish first; any Spanish voice is far better than none.
-        val locale = listOf(Locale("es", "CL"), Locale("es", "US"), Locale("es", "ES"), Locale("es"))
-            .firstOrNull { tts.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE }
+        // In the app language: Chilean Spanish first, any Spanish voice is far better than
+        // none; British English first for English (metres, 24-hour clock), then any.
+        val wanted = if (es) listOf(Locale("es", "CL"), Locale("es", "US"), Locale("es", "ES"), Locale("es"))
+                     else listOf(Locale.UK, Locale.US, Locale.ENGLISH)
+        val locale = wanted.firstOrNull { tts.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE }
         if (locale == null) {
-            Log.w(TAG, "No Spanish TTS voice installed")
+            Log.w(TAG, "No TTS voice installed for ${wanted.first()}")
             return
         }
         tts.language = locale
@@ -83,7 +87,7 @@ class RouteVoice(context: Context) : TextToSpeech.OnInitListener {
 
     /** "Ruta iniciada, 13,8 kilómetros." - confirms on the intercom that it took. */
     fun announceStart(route: Route) {
-        val text = "Ruta iniciada. ${spokenDistance(route.distanceM)}."
+        val text = (if (es) "Ruta iniciada. " else "Route started. ") + "${spokenDistance(route.distanceM)}."
         if (ready) speak(text, start = true) else pendingFirst = text
     }
 
@@ -99,7 +103,8 @@ class RouteVoice(context: Context) : TextToSpeech.OnInitListener {
                 spokenEarly.add(next.atM) // too late for the early call now - never say it after
                 // Valhalla's at-turn phrasing chains a close follow-up turn ("... Después
                 // gire a la derecha hacia ..."), which a fixed template can't.
-                speak(next.atTurn ?: if (arrive) "Has llegado a tu destino" else short(next.text))
+                speak(next.atTurn ?: if (arrive) (if (es) "Has llegado a tu destino" else "You have arrived at your destination")
+                      else short(next.text))
             }
             return
         }
@@ -113,8 +118,9 @@ class RouteVoice(context: Context) : TextToSpeech.OnInitListener {
         }
         if (dist <= earlyAt && spokenEarly.add(next.atM)) {
             val what = next.alert?.let { lowerFirst(it) }
-                ?: if (arrive) "llegas a tu destino" else lowerFirst(next.text)
-            speak("En ${spokenDistance(dist)}, $what")
+                ?: if (arrive) (if (es) "llegas a tu destino" else "you'll arrive at your destination")
+                   else lowerFirst(next.text)
+            speak((if (es) "En " else "In ") + "${spokenDistance(dist)}, $what")
         }
     }
 
@@ -151,7 +157,9 @@ class RouteVoice(context: Context) : TextToSpeech.OnInitListener {
     }
 
     /** At the turn itself only the action matters: "Gira a la derecha", not the street. */
-    private fun short(text: String) = text.substringBefore(" en ").substringBefore(" hacia ")
+    private fun short(text: String) =
+        if (es) text.substringBefore(" en ").substringBefore(" hacia ")
+        else text.substringBefore(" onto ").substringBefore(" toward ").substringBefore(" to stay on ")
 
     private fun lowerFirst(t: String) = t.replaceFirstChar { it.lowercase() }
 
@@ -160,14 +168,15 @@ class RouteVoice(context: Context) : TextToSpeech.OnInitListener {
         val step = if (m < 100) 50 else 100
         val rounded = maxOf(step, (m / step).roundToInt() * step)
         return when {
-            rounded < 1000 -> "$rounded metros"
-            m < 1050 -> "1 kilómetro"
+            rounded < 1000 -> "$rounded " + (if (es) "metros" else "metres")
+            m < 1050 -> if (es) "1 kilómetro" else "1 kilometre"
             else -> spokenKm(m)
         }
     }
 
     private fun spokenKm(m: Double): String = when {
-        m < 10000 -> "%.1f kilómetros".format(Locale.US, m / 1000).replace(".0 ", " ").replace('.', ',')
-        else -> "${(m / 1000).toInt()} kilómetros"
+        m < 10000 -> if (es) "%.1f kilómetros".format(Locale.US, m / 1000).replace(".0 ", " ").replace('.', ',')
+                     else "%.1f kilometres".format(Locale.US, m / 1000).replace(".0 ", " ")
+        else -> "${(m / 1000).toInt()} " + (if (es) "kilómetros" else "kilometres")
     }
 }

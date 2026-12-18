@@ -28,9 +28,9 @@ class AboutActivity : AppCompatActivity() {
             R.id.linkFixMap to "https://www.openstreetmap.org/fixthemap",
             R.id.linkOpenMeteo to "https://open-meteo.com/",
             R.id.linkMet to "https://www.met.no/en",
-            R.id.linkCcBy to "https://creativecommons.org/licenses/by/4.0/deed.es",
+            R.id.linkCcBy to "https://creativecommons.org/licenses/by/4.0/" + (if (AppLang.isEs) "deed.es" else ""),
             R.id.linkPrivacy to "https://overpass.private.coffee/",
-            R.id.linkProject to "https://fvalladaresg1975.github.io/navi-moto/",
+            R.id.linkProject to "https://fvalladaresg1975.github.io/navi-moto/" + (if (AppLang.isEs) "" else "en/"),
             R.id.linkFbiego to "https://github.com/fbiego/esp32-c3-mini",
         ).forEach { (id, url) -> findViewById<View>(id).setOnClickListener { open(url) } }
         findViewById<View>(R.id.linkLicences).setOnClickListener { showLicences() }
@@ -47,7 +47,7 @@ class AboutActivity : AppCompatActivity() {
     private fun showLicences() {
         val pad = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20f, resources.displayMetrics).toInt()
         val text = TextView(this).apply {
-            text = assets.open("licencias.txt").bufferedReader().use { it.readText() }
+            text = assets.open(if (AppLang.isEs) "licencias.txt" else "licences_en.txt").bufferedReader().use { it.readText() }
             typeface = Typeface.MONOSPACE
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             setPadding(pad, pad / 2, pad, pad / 2)

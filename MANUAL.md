@@ -1,5 +1,7 @@
 # Manual de uso de Navi Moto
 
+*[English manual](MANUAL.en.md)*
+
 Navi Moto tiene dos partes que trabajan juntas:
 
 - **La placa**: la pantalla redonda que va en el manillar, con este firmware.
@@ -217,6 +219,12 @@ El **pitido** y las **calles** también se cambian desde el widget de Navi Moto 
 <img src="docs/images/app-tema.png" alt="Tema de la app, en la sección Apariencia" width="400">
 
 En la sección **Apariencia**, **Tema de la app** elige entre **Igual que el teléfono** (lo normal), **Claro** u **Oscuro**. El oscuro usa fondo negro puro: en teléfonos con pantalla OLED o AMOLED esos píxeles quedan apagados y gasta menos batería; en pantallas LCD el ahorro es casi nulo. La placa no cambia, siempre usa fondo negro.
+
+### Idioma
+
+En la sección **Apariencia**, **Idioma** elige entre **Igual que el teléfono** (lo normal), **Español** o **English**. Cambia la app, la voz de las indicaciones, el SMS de caídas y la imagen del viaje. La placa sigue a la app: al conectarse recibe el idioma y, si cambió, se reinicia una vez para aplicarlo (nunca en medio de una navegación). Necesita el firmware 2.8 o más nuevo; los anteriores quedan en español.
+
+Con **Igual que el teléfono**, un teléfono en cualquier variante de español usa español y uno en cualquier otro idioma usa inglés.
 
 ### Acerca de
 

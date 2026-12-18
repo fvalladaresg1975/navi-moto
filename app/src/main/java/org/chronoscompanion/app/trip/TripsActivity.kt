@@ -115,7 +115,7 @@ class TripsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.historyTitle).text = getString(R.string.trip_history, TripStore.MAX_TRIPS)
         historyList.removeAllViews()
         val dp = resources.displayMetrics.density
-        val es = Locale("es", "CL")
+        val es = org.chronoscompanion.app.AppLang.locale()
         val when_ = SimpleDateFormat("EEE d MMM, HH:mm", es)
         val secondary = obtainStyledAttributes(intArrayOf(android.R.attr.textColorSecondary)).let {
             val c = it.getColorStateList(0)

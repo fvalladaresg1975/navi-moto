@@ -53,12 +53,14 @@ class RouteDemo {
     private val speeds = ArrayList<SpeedPoint>()
     private val limits = ArrayList<LimitZone>()
 
+    private fun t(es: String, en: String) = org.chronoscompanion.app.AppLang.t(es, en)
+
     val arrowSteps = listOf(
-        ArrowStep(140.0, 42, 50, "Av. Providencia", "Gire a la derecha hacia Av. Providencia", RouteIcons.Glyph.RIGHT),
-        ArrowStep(200.0, 64, 60, "Av. Andrés Bello", "Mantenga la izquierda hacia Av. Andrés Bello", RouteIcons.Glyph.SLIGHT_LEFT),
-        ArrowStep(120.0, 35, 50, "Rotonda", "En la rotonda, tome la segunda salida", RouteIcons.Glyph.ROUNDABOUT),
-        ArrowStep(90.0, 28, 30, "Los Aromos", "Gire a la izquierda hacia Los Aromos", RouteIcons.Glyph.LEFT),
-        ArrowStep(45.0, 18, 30, "Los Aromos 1491", "Llegada a destino", RouteIcons.Glyph.ARRIVE),
+        ArrowStep(140.0, 42, 50, "Av. Providencia", t("Gire a la derecha hacia Av. Providencia", "Turn right onto Av. Providencia"), RouteIcons.Glyph.RIGHT),
+        ArrowStep(200.0, 64, 60, "Av. Andrés Bello", t("Mantenga la izquierda hacia Av. Andrés Bello", "Keep left toward Av. Andrés Bello"), RouteIcons.Glyph.SLIGHT_LEFT),
+        ArrowStep(120.0, 35, 50, t("Rotonda", "Roundabout"), t("En la rotonda, tome la segunda salida", "At the roundabout, take the second exit"), RouteIcons.Glyph.ROUNDABOUT),
+        ArrowStep(90.0, 28, 30, "Los Aromos", t("Gire a la izquierda hacia Los Aromos", "Turn left onto Los Aromos"), RouteIcons.Glyph.LEFT),
+        ArrowStep(45.0, 18, 30, "Los Aromos 1491", RouteIcons.arriveText(), RouteIcons.Glyph.ARRIVE),
     )
 
     init {
@@ -83,13 +85,13 @@ class RouteDemo {
         speed(18.0); limit(50)
         straight(120.0)                                   // north, accelerating off the line
         speed(45.0); straight(30.0); speed(22.0)
-        maneuvers.add(Maneuver(s, "Gire a la derecha", RouteIcons.Glyph.RIGHT))
+        maneuvers.add(Maneuver(s, t("Gire a la derecha", "Turn right"), RouteIcons.Glyph.RIGHT))
         bend(14.0, 90.0)                                   // now heading east
         speed(25.0); limit(60)
         straight(100.0); speed(70.0)                       // the avenue: zoom backs out
         straight(110.0); speed(70.0)                       // 70 in a 60: red glow
         straight(55.0); speed(30.0)                        // braking for the roundabout
-        maneuvers.add(Maneuver(s, "En la rotonda, tome la segunda salida", RouteIcons.Glyph.ROUNDABOUT))
+        maneuvers.add(Maneuver(s, t("En la rotonda, tome la segunda salida", "At the roundabout, take the second exit"), RouteIcons.Glyph.ROUNDABOUT))
         // Roundabout, anticlockwise (traffic on the right): veer right, around the island
         // on the left, veer right out - straight through, i.e. the second exit.
         limit(50)
@@ -101,17 +103,17 @@ class RouteDemo {
         speed(32.0)
         straight(110.0); speed(52.0)
         straight(50.0); speed(38.0)
-        maneuvers.add(Maneuver(s, "Mantenga la izquierda", RouteIcons.Glyph.SLIGHT_LEFT))
+        maneuvers.add(Maneuver(s, t("Mantenga la izquierda", "Keep left"), RouteIcons.Glyph.SLIGHT_LEFT))
         bend(70.0, -35.0)
         speed(40.0)
         straight(90.0); speed(22.0)
-        maneuvers.add(Maneuver(s, "Gire a la izquierda", RouteIcons.Glyph.LEFT))
+        maneuvers.add(Maneuver(s, t("Gire a la izquierda", "Turn left"), RouteIcons.Glyph.LEFT))
         bend(13.0, -90.0)
         limit(30)                                          // residential street
         speed(26.0)
         straight(70.0); speed(20.0)
         straight(25.0); speed(10.0)
-        maneuvers.add(Maneuver(s, "Llegada a destino", RouteIcons.Glyph.ARRIVE))
+        maneuvers.add(Maneuver(s, RouteIcons.arriveText(), RouteIcons.Glyph.ARRIVE))
         straight(6.0)
         road = Polyline(xs.toDoubleArray(), ys.toDoubleArray())
 

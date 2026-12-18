@@ -163,22 +163,29 @@ class CrashResponder(
         // Plain ASCII on purpose: it keeps the SMS in the GSM alphabet (160 characters per
         // part instead of 70), so it is fewer parts for the network to deliver.
         val name = CrashPrefs.riderName(context)
+        val es = org.chronoscompanion.app.AppLang.isEs
         val where = if (fix != null) {
             val details = listOfNotNull(
-                if (fix.hasAccuracy()) "precision ${fix.accuracy.toInt()} m" else null,
+                if (fix.hasAccuracy()) (if (es) "precision" else "accuracy") + " ${fix.accuracy.toInt()} m" else null,
                 SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(fix.time))
             ).joinToString(", ")
-            "Ubicacion: https://maps.google.com/?q=%.6f,%.6f (%s).".format(
+            (if (es) "Ubicacion" else "Location") + ": https://maps.google.com/?q=%.6f,%.6f (%s).".format(
                 Locale.US, fix.latitude, fix.longitude, details
             )
         } else {
-            "Ubicacion no disponible (sin GPS)."
+            if (es) "Ubicacion no disponible (sin GPS)." else "Location not available (no GPS)."
         }
         return if (test) {
-            "PRUEBA de Navi Moto, no es una emergencia. Si hubiera una caida te llegaria esto. $where"
+            if (es) "PRUEBA de Navi Moto, no es una emergencia. Si hubiera una caida te llegaria esto. $where"
+            else "Navi Moto TEST, this is not an emergency. If there were a crash you would get this. $where"
         } else {
-            val who = if (name.isNotEmpty()) " de $name" else ""
-            "NAVI MOTO: posible accidente en moto$who. Se detecto una caida y nadie cancelo la alarma. $where Llama o pide ayuda."
+            if (es) {
+                val who = if (name.isNotEmpty()) " de $name" else ""
+                "NAVI MOTO: posible accidente en moto$who. Se detecto una caida y nadie cancelo la alarma. $where Llama o pide ayuda."
+            } else {
+                val who = if (name.isNotEmpty()) " ($name)" else ""
+                "NAVI MOTO: possible motorcycle crash$who. A fall was detected and nobody cancelled the alarm. $where Call or get help."
+            }
         }
     }
 

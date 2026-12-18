@@ -54,6 +54,11 @@ class ShareDestinationActivity : Activity() {
     private lateinit var avoidHighways: SwitchMaterial
     private lateinit var avoidTolls: SwitchMaterial
 
+    // A plain Activity: AppCompat's per-app language doesn't reach it below Android 13.
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(org.chronoscompanion.app.AppLang.context(base))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_route)

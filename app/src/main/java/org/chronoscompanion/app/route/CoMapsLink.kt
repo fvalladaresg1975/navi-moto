@@ -74,26 +74,29 @@ class CoMapsLink(
 
         /** The instruction line the watch shows, in the same wording route mode uses. */
         fun instruction(live: Live): String {
+            val es = org.chronoscompanion.app.AppLang.isEs
+            fun t(s: String, e: String) = if (es) s else e
             val base = when (live.direction) {
-                "TURN_RIGHT" -> "Gira a la derecha"
-                "TURN_SHARP_RIGHT" -> "Gira cerrado a la derecha"
-                "TURN_SLIGHT_RIGHT" -> "Gira levemente a la derecha"
-                "TURN_LEFT" -> "Gira a la izquierda"
-                "TURN_SHARP_LEFT" -> "Gira cerrado a la izquierda"
-                "TURN_SLIGHT_LEFT" -> "Gira levemente a la izquierda"
-                "U_TURN_LEFT", "U_TURN_RIGHT" -> "Da la vuelta en U"
+                "TURN_RIGHT" -> t("Gira a la derecha", "Turn right")
+                "TURN_SHARP_RIGHT" -> t("Gira cerrado a la derecha", "Turn sharp right")
+                "TURN_SLIGHT_RIGHT" -> t("Gira levemente a la derecha", "Turn slightly right")
+                "TURN_LEFT" -> t("Gira a la izquierda", "Turn left")
+                "TURN_SHARP_LEFT" -> t("Gira cerrado a la izquierda", "Turn sharp left")
+                "TURN_SLIGHT_LEFT" -> t("Gira levemente a la izquierda", "Turn slightly left")
+                "U_TURN_LEFT", "U_TURN_RIGHT" -> t("Da la vuelta en U", "Make a U-turn")
                 "ENTER_ROUND_ABOUT" ->
-                    if (live.exitNum > 0) "En la rotonda, toma la salida ${live.exitNum}" else "Entra a la rotonda"
-                "LEAVE_ROUND_ABOUT" -> "Sal de la rotonda"
-                "STAY_ON_ROUND_ABOUT" -> "Sigue en la rotonda"
-                "EXIT_HIGHWAY_TO_RIGHT" -> "Toma la salida a la derecha"
-                "EXIT_HIGHWAY_TO_LEFT" -> "Toma la salida a la izquierda"
-                "START_AT_THE_END_OF_STREET" -> "Sigue hasta el final de la calle"
-                "REACHED_YOUR_DESTINATION" -> return "Llegada a destino"
-                else -> "Sigue derecho"
+                    if (live.exitNum > 0) t("En la rotonda, toma la salida ${live.exitNum}", "At the roundabout, take exit ${live.exitNum}")
+                    else t("Entra a la rotonda", "Enter the roundabout")
+                "LEAVE_ROUND_ABOUT" -> t("Sal de la rotonda", "Leave the roundabout")
+                "STAY_ON_ROUND_ABOUT" -> t("Sigue en la rotonda", "Stay on the roundabout")
+                "EXIT_HIGHWAY_TO_RIGHT" -> t("Toma la salida a la derecha", "Take the exit on the right")
+                "EXIT_HIGHWAY_TO_LEFT" -> t("Toma la salida a la izquierda", "Take the exit on the left")
+                "START_AT_THE_END_OF_STREET" -> t("Sigue hasta el final de la calle", "Continue to the end of the street")
+                "REACHED_YOUR_DESTINATION" -> return RouteIcons.arriveText()
+                else -> t("Sigue derecho", "Continue straight")
             }
             val street = live.nextStreet.trim()
-            return if (street.isEmpty()) base else "$base hacia $street"
+            return if (street.isEmpty()) base else "$base ${t("hacia", "toward")} $street"
         }
 
         const val ENGINE = "comaps"
@@ -118,7 +121,7 @@ class CoMapsLink(
             }
             if (xs.size < 2) return null
             val road = Polyline(xs.toDoubleArray(), ys.toDoubleArray())
-            return Route(road, listOf(RouteManeuver(road.lengthM, "Llegada a destino", RouteIcons.Glyph.ARRIVE)),
+            return Route(road, listOf(RouteManeuver(road.lengthM, RouteIcons.arriveText(), RouteIcons.Glyph.ARRIVE)),
                 road.lengthM, live.totalTimeS.toDouble(), 0.0, lat0, lon0, engine = ENGINE)
         }
 

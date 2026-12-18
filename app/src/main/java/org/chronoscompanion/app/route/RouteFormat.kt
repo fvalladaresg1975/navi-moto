@@ -2,14 +2,15 @@ package org.chronoscompanion.app.route
 
 import kotlin.math.roundToInt
 
-/** Spanish formatting for what the watch shows. Matches the style Google Maps sends, so
+/** Formatting for what the watch shows (decimal comma in Spanish, point in English). Matches the style Google Maps sends, so
  * the watch's own parsers (trip tracker, turn ring) read route mode exactly like Maps. */
 object RouteFormat {
 
     /** "850 m" / "1,2 km". Below 1 km rounded to 10 m: finer than that only flickers. */
     fun distance(m: Double): String {
         val d = m.coerceAtLeast(0.0)
-        return if (d >= 1000) "%.1f km".format(java.util.Locale.US, d / 1000).replace('.', ',')
+        return if (d >= 1000) "%.1f km".format(java.util.Locale.US, d / 1000)
+            .let { if (org.chronoscompanion.app.AppLang.isEs) it.replace('.', ',') else it }
         else "${(d / 10).roundToInt() * 10} m"
     }
 

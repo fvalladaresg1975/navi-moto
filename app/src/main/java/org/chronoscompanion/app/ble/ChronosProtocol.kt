@@ -562,6 +562,12 @@ object ChronosProtocol {
     fun buildTestNavigation(test: Boolean): ByteArray =
         buildPacket(0xCD, 0x00, byteArrayOf(if (test) 1 else 0))
 
+    // Language (0xCE, ours): the board shows its texts in the app's language. Sent on every
+    // connection and when the user changes it; firmware older than 2.8 ignores it.
+    // sub 0x01: [0 = Spanish, 1 = English].
+    fun buildLanguage(english: Boolean): ByteArray =
+        buildPacket(0xCE, 0x01, byteArrayOf(if (english) 1 else 0))
+
     private fun decodeOwnStatus(bytes: ByteArray, command: Int): Int? {
         if (bytes.size != 7) return null
         if (bytes[0] != 0xAB.toByte() || bytes[3] != 0xFF.toByte() || bytes[5] != 0x80.toByte()) return null

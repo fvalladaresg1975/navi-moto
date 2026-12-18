@@ -75,7 +75,7 @@ T = {
         "h1": "Motorcycle navigation on a round display",
         "lead": "Navi Moto shows your next turn, speed and the speed limit on the handlebar. It uses a 1.75-inch "
                 "Waveshare ESP32-S3 AMOLED board and your Android phone. It is free and open source.",
-        "get": "Download the app", "fw": "Board firmware", "manual": "Manual (Spanish)",
+        "get": "Download the app", "fw": "Board firmware", "manual": "Manual", "manual_file": "MANUAL.en.md",
         "hero_alt": "Navi Moto route mode: left turn in 150 metres, 36 km/h, limit 50",
         "modes_h": "Navigate with the app you already use",
         "modes": [
@@ -109,7 +109,7 @@ T = {
             ("Install the app", f'Download the APK from the <a href="{APP}/releases/latest">latest app release</a>. It needs Android 8.0 or later.'),
             ("Connect", "Turn the board on, open the app, allow notification access and tap “Conectar con el navegador”."),
         ],
-        "lang_note": "The app, the board, the voice directions and the manual are in Spanish for now.",
+        "lang_note": "",
         "open_h": "No accounts, no servers of its own",
         "open": "The app uses public services for routes, streets and weather. Your rides stay on the phone until "
                 "you share them.",
@@ -180,7 +180,7 @@ def page(lang):
           "description": t["desc"], "url": t["url"], "image": BASE + "images/portada.png",
           "applicationCategory": "TravelApplication", "operatingSystem": "Android 8.0+",
           "downloadUrl": APP + "/releases/latest", "license": APP + "/blob/main/LICENSE",
-          "isAccessibleForFree": True, "inLanguage": "es",
+          "isAccessibleForFree": True, "inLanguage": ["es", "en"],
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
     modes = "".join(
         f'<article><img class="round" src="{img}placa/{i}.png" width="466" height="466" alt="" loading="lazy">'
@@ -218,7 +218,7 @@ def page(lang):
 </head>
 <body>
 <header class="band sign hero"><div class="in">
-<nav><b>Navi Moto</b><div><a href="{APP}/blob/main/MANUAL.md">{t["manual"]}</a><a href="{APP}">GitHub</a><a href="{href}" hreflang="{'en' if lang == 'es' else 'es'}">{name}</a></div></nav>
+<nav><b>Navi Moto</b><div><a href="{APP}/blob/main/{t.get("manual_file", "MANUAL.md")}">{t["manual"]}</a><a href="{APP}">GitHub</a><a href="{href}" hreflang="{'en' if lang == 'es' else 'es'}">{name}</a></div></nav>
 <div class="top"><div><h1>{t["h1"]}</h1><p>{t["lead"]}</p>
 <div class="btns"><a class="btn main" href="{APP}/releases/latest">{t["get"]}</a><a class="btn" href="{FW}/releases/latest">{t["fw"]}</a></div></div>
 <div class="mount"><div class="dev"><img src="{img}placa/navegacion-ruta.png" width="466" height="466" alt="{t["hero_alt"]}"></div></div></div>

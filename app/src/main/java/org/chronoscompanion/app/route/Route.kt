@@ -154,7 +154,7 @@ object ValhallaClient {
                 .put(JSONObject().put("lat", toLat).put("lon", toLon)))
             .put("costing", "motorcycle")
             .put("costing_options", JSONObject().put("motorcycle", options))
-            .put("directions_options", JSONObject().put("language", "es-ES").put("units", "kilometers"))
+            .put("directions_options", JSONObject().put("language", if (org.chronoscompanion.app.AppLang.isEs) "es-ES" else "en-US").put("units", "kilometers"))
 
         val conn = (URL(BASE + URLEncoder.encode(query.toString(), "UTF-8")).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15000
@@ -353,7 +353,7 @@ object ValhallaClient {
             maneuvers.add(RouteManeuver(road.arcAtVertex(idx), text, glyph, alert, atTurn))
         }
         if (maneuvers.isEmpty() || maneuvers.last().glyph != RouteIcons.Glyph.ARRIVE) {
-            maneuvers.add(RouteManeuver(road.lengthM, "Llegada a destino", RouteIcons.Glyph.ARRIVE))
+            maneuvers.add(RouteManeuver(road.lengthM, RouteIcons.arriveText(), RouteIcons.Glyph.ARRIVE))
         }
 
         val summary = trip.getJSONObject("summary")
@@ -443,7 +443,7 @@ object OsrmClient {
             val code = conn.responseCode
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream
             val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-            if (code !in 200..299) throw RouteException("El servidor de rutas respondió $code")
+            if (code !in 200..299) throw RouteException(org.chronoscompanion.app.AppLang.t("El servidor de rutas respondió $code", "The route server answered $code"))
             text
         } finally {
             conn.disconnect()
@@ -455,8 +455,10 @@ object OsrmClient {
         val code = json.optString("code")
         if (code != "Ok") {
             throw RouteException(
-                if (code == "NoRoute") "No hay una ruta en auto hasta ese destino"
-                else "El servidor de rutas respondió: ${json.optString("message", code)}"
+                if (code == "NoRoute") org.chronoscompanion.app.AppLang.t(
+                    "No hay una ruta en auto hasta ese destino", "There's no road route to that destination")
+                else org.chronoscompanion.app.AppLang.t("El servidor de rutas respondió: ", "The route server answered: ") +
+                    json.optString("message", code)
             )
         }
         val route = json.getJSONArray("routes").getJSONObject(0)
@@ -488,7 +490,7 @@ object OsrmClient {
             cum += step.optDouble("distance", 0.0)
         }
         if (maneuvers.isEmpty() || maneuvers.last().glyph != RouteIcons.Glyph.ARRIVE) {
-            maneuvers.add(RouteManeuver(road.lengthM, "Llegada a destino", RouteIcons.Glyph.ARRIVE))
+            maneuvers.add(RouteManeuver(road.lengthM, RouteIcons.arriveText(), RouteIcons.Glyph.ARRIVE))
         }
 
         val waypoints = json.optJSONArray("waypoints")
@@ -499,7 +501,7 @@ object OsrmClient {
     }
 
     /**
-     * Spanish instruction + arrow for one OSRM step, or null when the step is not something
+     * Instruction (in the app language) + arrow for one OSRM step, or null when the step is not something
      * the rider acts on. Filtering is the point: on Santiago -> Viña 6 of 24 steps were
      * "new name/straight" (the street merely changing name - Agua Santa vs Variante Agua
      * Santa alternated four times). Shown as turns they would reset the watch's ring and
@@ -511,33 +513,38 @@ object OsrmClient {
         val mod = m.optString("modifier", "straight")
         val name = step.optString("name").ifBlank { step.optString("ref") }.trim()
         val glyph = glyphFor(mod)
+        val es = org.chronoscompanion.app.AppLang.isEs
+        fun t(s: String, e: String) = if (es) s else e
         val side = when {
-            mod.contains("right") -> "a la derecha"
-            mod.contains("left") -> "a la izquierda"
+            mod.contains("right") -> t("a la derecha", "right")
+            mod.contains("left") -> t("a la izquierda", "left")
             else -> ""
         }
-        fun on(prefix: String) = if (name.isEmpty()) prefix else "$prefix en $name"
-        fun towards(prefix: String) = if (name.isEmpty()) prefix else "$prefix hacia $name"
+        fun on(prefix: String) = if (name.isEmpty()) prefix else "$prefix ${t("en", "onto")} $name"
+        fun towards(prefix: String) = if (name.isEmpty()) prefix else "$prefix ${t("hacia", "toward")} $name"
 
         return when (type) {
             "depart", "new name", "notification", "use lane", "exit roundabout", "exit rotary" -> null
-            "arrive" -> Pair("Llegada a destino", RouteIcons.Glyph.ARRIVE)
+            "arrive" -> Pair(RouteIcons.arriveText(), RouteIcons.Glyph.ARRIVE)
             "roundabout", "rotary" -> {
                 val exit = m.optInt("exit", 0)
-                Pair(if (exit > 0) towards("En la rotonda, toma la salida $exit") else towards("Entra a la rotonda"),
+                Pair(if (exit > 0) towards(t("En la rotonda, toma la salida $exit", "At the roundabout, take exit $exit"))
+                     else towards(t("Entra a la rotonda", "Enter the roundabout")),
                     RouteIcons.Glyph.ROUNDABOUT)
             }
-            "merge" -> Pair(if (name.isEmpty()) "Incorpórate" else "Incorpórate a $name", glyph)
-            "on ramp" -> Pair(towards("Toma la entrada"), glyph)
-            "off ramp" -> Pair(towards(if (side.isEmpty()) "Toma la salida" else "Toma la salida $side"), glyph)
-            "fork" -> Pair(towards(if (side.isEmpty()) "Sigue derecho" else "Mantente $side"), glyph)
+            "merge" -> Pair(if (name.isEmpty()) t("Incorpórate", "Merge") else t("Incorpórate a $name", "Merge onto $name"), glyph)
+            "on ramp" -> Pair(towards(t("Toma la entrada", "Take the ramp")), glyph)
+            "off ramp" -> Pair(towards(if (side.isEmpty()) t("Toma la salida", "Take the exit")
+                                       else t("Toma la salida $side", "Take the exit on the $side")), glyph)
+            "fork" -> Pair(towards(if (side.isEmpty()) t("Sigue derecho", "Continue straight")
+                                   else t("Mantente $side", "Keep $side")), glyph)
             else -> { // turn, end of road, continue, roundabout turn, anything newer
                 when (mod) {
                     "straight" -> null // a "turn" that goes straight is not a turn
-                    "uturn" -> Pair("Da la vuelta en U", RouteIcons.Glyph.UTURN)
-                    "slight right", "slight left" -> Pair(on("Gira levemente $side"), glyph)
-                    "sharp right", "sharp left" -> Pair(on("Gira cerrado $side"), glyph)
-                    else -> Pair(on("Gira $side"), glyph)
+                    "uturn" -> Pair(t("Da la vuelta en U", "Make a U-turn"), RouteIcons.Glyph.UTURN)
+                    "slight right", "slight left" -> Pair(on(t("Gira levemente $side", "Turn slightly $side")), glyph)
+                    "sharp right", "sharp left" -> Pair(on(t("Gira cerrado $side", "Turn sharp $side")), glyph)
+                    else -> Pair(on(t("Gira $side", "Turn $side")), glyph)
                 }
             }
         }

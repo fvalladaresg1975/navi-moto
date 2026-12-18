@@ -50,8 +50,13 @@ class NaviWidget : AppWidgetProvider() {
             mgr.updateAppWidget(ids, views(ctx))
         }
 
-        private fun views(ctx: Context): RemoteViews {
-            val v = RemoteViews(ctx.packageName, R.layout.widget_navi)
+        private fun views(context: Context): RemoteViews {
+            // The launcher inflates the layout in the phone's language: every text is set
+            // here, in the app language, instead.
+            val ctx = org.chronoscompanion.app.AppLang.context(context)
+            val v = RemoteViews(context.packageName, R.layout.widget_navi)
+            v.setTextViewText(R.id.w_beep_label, ctx.getString(R.string.widget_beep))
+            v.setTextViewText(R.id.w_streets_label, ctx.getString(R.string.widget_streets))
             val service = ChronosBleService.instance
             val status = ChronosBleService.status
             val routeLeft = service?.routeRemainingM

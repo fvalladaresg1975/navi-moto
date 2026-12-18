@@ -12,7 +12,7 @@ import androidx.core.content.ContextCompat
 object CallerLookup {
 
     fun nameFor(context: Context, phoneNumber: String?): String {
-        if (phoneNumber.isNullOrBlank()) return "Desconocido"
+        if (phoneNumber.isNullOrBlank()) return org.chronoscompanion.app.AppLang.t("Desconocido", "Unknown")
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS)
             != PackageManager.PERMISSION_GRANTED
         ) {

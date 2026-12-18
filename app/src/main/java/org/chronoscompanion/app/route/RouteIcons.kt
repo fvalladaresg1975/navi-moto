@@ -14,6 +14,9 @@ import org.chronoscompanion.app.ble.ChronosProtocol
  */
 object RouteIcons {
 
+    /** The last maneuver's text, in the app language. */
+    fun arriveText() = org.chronoscompanion.app.AppLang.t("Llegada a destino", "Arrive at destination")
+
     enum class Glyph { STRAIGHT, SLIGHT_LEFT, SLIGHT_RIGHT, LEFT, RIGHT, SHARP_LEFT, SHARP_RIGHT, UTURN, ROUNDABOUT, ARRIVE }
 
     private val cache = HashMap<Glyph, ByteArray>()

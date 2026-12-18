@@ -177,7 +177,7 @@ class PhotoCropView @JvmOverloads constructor(
         val yTime = when (timePos) { 0 -> -110; 2 -> 70; else -> -20 }
         val yDate = yTime + 70
         text(canvas, "10:09", 110 * k * 0.98f, cy + yTime * k, 4 * k)
-        text(canvas, "Domingo 25 Octubre", 28 * k, cy + yDate * k, 2 * k)
+        text(canvas, org.chronoscompanion.app.AppLang.t("Domingo 25 Octubre", "Sunday 25 October"), 28 * k, cy + yDate * k, 2 * k)
         canvas.restore()
     }
 

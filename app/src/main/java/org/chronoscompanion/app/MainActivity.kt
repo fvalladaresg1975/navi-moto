@@ -154,6 +154,8 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.themeButton).setOnClickListener { chooseTheme() }
         showTheme()
+        findViewById<View>(R.id.languageButton).setOnClickListener { chooseLanguage() }
+        showLanguage()
         findViewById<View>(R.id.notificationAppsButton).setOnClickListener {
             startActivity(Intent(this, NotificationAppsActivity::class.java))
         }
@@ -285,7 +287,7 @@ class MainActivity : AppCompatActivity() {
         }
         val img = org.chronoscompanion.app.trip.TripImage
         val (dv, du) = img.durationParts(t.movingS)
-        val day = java.text.SimpleDateFormat("EEE d MMM, HH:mm", java.util.Locale("es", "CL"))
+        val day = java.text.SimpleDateFormat("EEE d MMM, HH:mm", AppLang.locale())
             .format(java.util.Date(t.startMs))
         tripSubtitle.text = "${img.km(t.distanceM)} km · $dv $du · $day"
     }
@@ -349,7 +351,7 @@ class MainActivity : AppCompatActivity() {
         // together with "Cambiar de navegador" correctly refusing to work). Show a distinct
         // "stopped" state instead whenever there's no live service instance.
         if (ChronosBleService.instance == null) {
-            statusText.text = "Detenido"
+            statusText.setText(R.string.widget_status_stopped)
             (statusDot.background as GradientDrawable).setColor(ContextCompat.getColor(this, R.color.status_disconnected))
         } else {
             applyStatus(ChronosBleService.status)
@@ -377,10 +379,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyStatus(status: ChronosBleService.Status) {
         val (label, colorRes) = when (status) {
-            ChronosBleService.Status.DISCONNECTED -> "Buscando el navegador…" to R.color.status_disconnected
-            ChronosBleService.Status.SCANNING -> "Buscando el navegador…" to R.color.status_connecting
-            ChronosBleService.Status.CONNECTING -> "Conectando…" to R.color.status_connecting
-            ChronosBleService.Status.CONNECTED -> "Conectado" to R.color.status_connected
+            ChronosBleService.Status.DISCONNECTED -> getString(R.string.widget_status_searching) to R.color.status_disconnected
+            ChronosBleService.Status.SCANNING -> getString(R.string.widget_status_searching) to R.color.status_connecting
+            ChronosBleService.Status.CONNECTING -> getString(R.string.widget_status_connecting) to R.color.status_connecting
+            ChronosBleService.Status.CONNECTED -> getString(R.string.widget_status_connected) to R.color.status_connected
         }
         statusText.text = label
         (statusDot.background as GradientDrawable).setColor(ContextCompat.getColor(this, colorRes))
@@ -409,6 +411,36 @@ class MainActivity : AppCompatActivity() {
             .setSingleChoiceItems(options, ThemePrefs.get(this)) { dialog, which ->
                 dialog.dismiss()
                 if (which != ThemePrefs.get(this)) ThemePrefs.set(this, which)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private val languages = arrayOf(AppLang.SYSTEM, AppLang.ES, AppLang.EN)
+
+    private fun languageName(choice: String) = when (choice) {
+        AppLang.ES -> "Español"
+        AppLang.EN -> "English"
+        else -> getString(R.string.lang_system)
+    }
+
+    private fun showLanguage() {
+        findViewById<TextView>(R.id.languageSubtitle).text = languageName(AppLang.choice())
+    }
+
+    /** Follow the phone, Spanish or English. AppCompat recreates the open screens; the
+     * service hears it from setApplicationLocales' config change and tells the board. */
+    private fun chooseLanguage() {
+        val current = languages.indexOf(AppLang.choice()).coerceAtLeast(0)
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.lang_title)
+            .setSingleChoiceItems(languages.map { languageName(it) }.toTypedArray(), current) { dialog, which ->
+                dialog.dismiss()
+                if (which != current) {
+                    AppLang.set(languages[which])
+                    ChronosBleService.instance?.onLanguageChanged()
+                    org.chronoscompanion.app.widget.NaviWidget.update(this)
+                }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -467,7 +499,7 @@ class MainActivity : AppCompatActivity() {
     private fun changeDevice() {
         val service = ChronosBleService.instance
         if (service == null) {
-            Toast.makeText(this, "Primero conéctate una vez con el botón 2", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.connect_first, Toast.LENGTH_SHORT).show()
             return
         }
         val progressBar = android.widget.ProgressBar(this).apply {
@@ -504,7 +536,7 @@ class MainActivity : AppCompatActivity() {
     private fun confirmForgetDevice() {
         AlertDialog.Builder(this)
             .setTitle(R.string.button_forget_device)
-            .setMessage("Se cortará la conexión actual y vas a tener que elegir un navegador de nuevo.")
+            .setMessage(R.string.forget_device_msg)
             .setPositiveButton(R.string.button_forget_device) { _, _ ->
                 ChronosBleService.instance?.forgetDevice()
                 applyDeviceName(null)
